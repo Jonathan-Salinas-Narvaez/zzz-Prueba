@@ -477,6 +477,7 @@
             lastLocalFileName: '',
 
             zonasRows: [],
+            zonasTotalRow: null,
             tiendasRows: [],
 
             selectedZonaRow: null,
@@ -731,9 +732,9 @@
         }
 
         function parseGenericCMSheet(worksheet, entityType) {
-            if (!worksheet) return [];
+            if (!worksheet) return { rows: [], totalRow: null };
             const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
-            if (!matrix || matrix.length < 2) return [];
+            if (!matrix || matrix.length < 2) return { rows: [], totalRow: null };
 
             const headerIdx = findHeaderRowIndex(matrix);
             const headerRow = (matrix[headerIdx] || []).map(c => normalizeText(c));
@@ -748,6 +749,8 @@
             }
 
             const items = [];
+            let totalRow = null;
+
             for (let r = headerIdx + 1; r < matrix.length; r++) {
                 const row = matrix[r];
                 if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
@@ -760,9 +763,7 @@
                 if (!nameVal) continue;
 
                 const normName = normalizeText(nameVal);
-                if (['zona', 'zonas', 'sucursal', 'tienda', 'total', 'total general'].includes(normName) || normName.startsWith('total ')) {
-                    continue;
-                }
+                if (['zona', 'zonas', 'sucursal', 'tienda'].includes(normName)) continue;
 
                 const entry = {
                     nombre: nameVal.toUpperCase(),
@@ -775,10 +776,18 @@
                     entry[col.key] = cIdx !== -1 ? parsePctCell(row[cIdx]) : 0;
                 }
 
+                if (normName === 'total' || normName === 'total general' || normName.startsWith('total ')) {
+                    if (entityType === 'zona') {
+                        entry.nombre = 'TOTAL';
+                        totalRow = entry;
+                    }
+                    continue;
+                }
+
                 items.push(entry);
             }
 
-            return items;
+            return { rows: items, totalRow };
         }
 
         function processWorkbook(workbook, sourceLabel, isFromGoogleSheet = false) {
@@ -789,8 +798,11 @@
             const zonasSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.zonas, 'cm zonas', 'cm_zonas', 'zonas']);
             const tiendasSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.tiendas, 'cm tiendas', 'cm_tiendas', 'tiendas', 'sucursales']);
 
-            const zonasRows = zonasSheetKey ? parseGenericCMSheet(workbook.Sheets[zonasSheetKey], 'zona') : [];
-            const tiendasRows = tiendasSheetKey ? parseGenericCMSheet(workbook.Sheets[tiendasSheetKey], 'tienda') : [];
+            const zonasParsed = zonasSheetKey ? parseGenericCMSheet(workbook.Sheets[zonasSheetKey], 'zona') : { rows: [], totalRow: null };
+            const tiendasParsed = tiendasSheetKey ? parseGenericCMSheet(workbook.Sheets[tiendasSheetKey], 'tienda') : { rows: [], totalRow: null };
+
+            const zonasRows = zonasParsed.rows;
+            const tiendasRows = tiendasParsed.rows;
 
             if (zonasRows.length === 0 && tiendasRows.length === 0) {
                 const msg = `No se encontraron datos válidos en las hojas "CM Zonas" y "CM Tiendas". Hojas disponibles: [${workbook.SheetNames.join(', ')}]`;
@@ -805,6 +817,7 @@
             AppState.hasAnyData = true;
             AppState.fileName = sourceLabel;
             AppState.zonasRows = zonasRows;
+            AppState.zonasTotalRow = zonasParsed.totalRow;
             AppState.tiendasRows = tiendasRows;
 
             activateDashboard(sourceLabel, isFromGoogleSheet);
@@ -964,14 +977,18 @@
                 `;
             }).join('');
 
-            const count = sorted.length;
+            const totalRow = AppState.zonasTotalRow;
+            if (!totalRow) {
+                tfoot.innerHTML = '';
+                return;
+            }
+
             tfoot.innerHTML = `
                 <tr>
-                    <td class="text-center uppercase font-extrabold">TOTAL</td>
-                    ${METRIC_COLUMNS.map(col => {
-                        const avg = sorted.reduce((acc, row) => acc + (Number(row[col.key]) || 0), 0) / count;
-                        return `<td class="text-center tabular-nums ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td font-extrabold' : ''}">${formatPct2(avg)}</td>`;
-                    }).join('')}
+                    <td class="text-center uppercase font-extrabold">${totalRow.nombre || 'TOTAL'}</td>
+                    ${METRIC_COLUMNS.map(col => `
+                        <td class="text-center tabular-nums ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td font-extrabold' : ''}">${formatPct2(totalRow[col.key])}</td>
+                    `).join('')}
                 </tr>
             `;
         }
