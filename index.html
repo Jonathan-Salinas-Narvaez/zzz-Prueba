@@ -65,6 +65,16 @@
             font-size: 0.72rem;
             white-space: nowrap;
         }
+        .col-highlight-th {
+            background-color: #173f73 !important;
+            box-shadow: inset 0 -3px 0 #34d399;
+        }
+        .col-highlight-td {
+            background-color: rgba(219, 234, 254, 0.55);
+        }
+        .dark .col-highlight-td {
+            background-color: rgba(30, 58, 138, 0.28);
+        }
         .selectable-row {
             cursor: pointer;
             transition: background-color 0.15s ease, box-shadow 0.15s ease;
@@ -242,7 +252,7 @@
         <!-- PANEL PRINCIPAL: CUADRO DE MANDO INTEGRAL -->
         <main id="tab-panel-cmi" class="space-y-4 bg-[#f4f6f9] dark:bg-slate-950">
 
-            <!-- ENCABEZADO EJECUTIVO (Afectado por filtro Zona y Sucursal) -->
+            <!-- ENCABEZADO EJECUTIVO (Afectado por filtro Zona, Sucursal y Clusters) -->
             <section class="rounded-xl bg-[#0b2545] text-white p-5 sm:p-6 shadow-md border border-[#133863]">
                 <div class="flex flex-col gap-5">
                     <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
@@ -254,7 +264,7 @@
                                 Cuadro de Mando Integral
                             </h1>
                             <p id="cmi-header-filter-info" class="text-xs sm:text-sm text-blue-100/85 font-medium">
-                                Zona: TODAS | Sucursal: TODAS
+                                Zona: TODAS | Sucursal: TODAS | Cluster: TODOS
                             </p>
                         </div>
 
@@ -378,6 +388,7 @@
                                 <tr id="zonas-thead-row" class="bg-[#0b2545] text-white font-semibold select-none"></tr>
                             </thead>
                             <tbody id="zonas-tbody"></tbody>
+                            <tfoot id="zonas-tfoot" class="bg-slate-100 dark:bg-slate-800/90 border-t-2 border-slate-400 dark:border-slate-600 font-bold text-slate-900 dark:text-white"></tfoot>
                         </table>
                     </div>
                 </div>
@@ -439,6 +450,8 @@
         /* =========================================================================
            DEFINICIÓN DE COLUMNAS DE MÉTRICAS (ORDEN EXACTO SOLICITADO)
            ========================================================================= */
+        const HIGHLIGHT_KEYS = new Set(['totalCump', 'uso', 'adquisicion', 'colocaciones', 'cobranza']);
+
         const METRIC_COLUMNS = [
             { key: 'totalCump',    label: '% Total Cump',   aliases: ['% total cump', 'total cump', '% total cumplimiento', 'total cumplimiento'] },
             { key: 'uso',          label: '% Uso',          aliases: ['% uso', 'uso'] },
@@ -476,7 +489,6 @@
                 sucSearch: ''
             },
 
-            // Orden alfabético por defecto
             zonasSort: { key: 'nombre', dir: 'asc' },
             sucSort: { key: 'nombre', dir: 'asc' }
         };
@@ -534,7 +546,6 @@
             if (val === null || val === undefined || val === '') return 0;
             if (typeof val === 'number') {
                 if (!Number.isFinite(val)) return 0;
-                // Si viene en decimal de Excel (ej: 0.9523 -> 95.23%)
                 if (val !== 0 && Math.abs(val) <= 3) return val * 100;
                 return val;
             }
@@ -867,16 +878,17 @@
             renderSucursalesTable();
         }
 
-        // ENCABEZADO EJECUTIVO: Afectado por Zona y Sucursal
+        // ENCABEZADO EJECUTIVO: Afectado por Zona, Sucursal y Clusters
         function renderExecutiveHeader() {
-            const { zona, sucursal } = AppState.filters;
+            const { zona, sucursal, cluster } = AppState.filters;
             const pool = AppState.tiendasRows.filter(r =>
                 (zona === 'ALL' || r.zona === zona) &&
-                (sucursal === 'ALL' || r.nombre === sucursal)
+                (sucursal === 'ALL' || r.nombre === sucursal) &&
+                (cluster === 'ALL' || r.cluster === cluster)
             );
 
             document.getElementById('cmi-header-filter-info').textContent =
-                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} | Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal}`;
+                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} | Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} | Cluster: ${cluster === 'ALL' ? 'TODOS' : cluster}`;
             document.getElementById('cmi-header-rows-count').textContent = `${pool.length} sucursales`;
 
             const setBest = (nameId, valId, key) => {
@@ -920,13 +932,14 @@
         function renderZonasTable() {
             const theadRow = document.getElementById('zonas-thead-row');
             const tbody = document.getElementById('zonas-tbody');
+            const tfoot = document.getElementById('zonas-tfoot');
 
             theadRow.innerHTML = `
                 <th data-zonas-sort="nombre" class="zonas-sortable text-center cursor-pointer hover:bg-[#133863]">
                     Zona ${sortIndicatorHtml(AppState.zonasSort, 'nombre')}
                 </th>
                 ${METRIC_COLUMNS.map(col => `
-                    <th data-zonas-sort="${col.key}" class="zonas-sortable text-center cursor-pointer hover:bg-[#133863]">
+                    <th data-zonas-sort="${col.key}" class="zonas-sortable text-center cursor-pointer hover:bg-[#133863] ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-th' : ''}">
                         ${col.label} ${sortIndicatorHtml(AppState.zonasSort, col.key)}
                     </th>
                 `).join('')}
@@ -935,6 +948,7 @@
             const sorted = sortRows(AppState.zonasRows, AppState.zonasSort);
             if (sorted.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${METRIC_COLUMNS.length + 1}" class="py-6 text-center text-slate-400">Sin datos en la hoja "CM Zonas".</td></tr>`;
+                tfoot.innerHTML = '';
                 return;
             }
 
@@ -944,11 +958,22 @@
                     <tr data-zona-name="${r.nombre.replace(/"/g, '&quot;')}" class="zona-row selectable-row ${isSelected ? 'row-selected' : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70'}">
                         <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
                         ${METRIC_COLUMNS.map(col => `
-                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])}">${formatPct2(r[col.key])}</td>
+                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])} ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td' : ''}">${formatPct2(r[col.key])}</td>
                         `).join('')}
                     </tr>
                 `;
             }).join('');
+
+            const count = sorted.length;
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="text-center uppercase font-extrabold">TOTAL</td>
+                    ${METRIC_COLUMNS.map(col => {
+                        const avg = sorted.reduce((acc, row) => acc + (Number(row[col.key]) || 0), 0) / count;
+                        return `<td class="text-center tabular-nums ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td font-extrabold' : ''}">${formatPct2(avg)}</td>`;
+                    }).join('')}
+                </tr>
+            `;
         }
 
         // TABLA 2: CUADRO DE MANDO SUCURSALES (Afectada por Zona y Clusters)
@@ -963,7 +988,7 @@
                     Sucursal ${sortIndicatorHtml(AppState.sucSort, 'nombre')}
                 </th>
                 ${METRIC_COLUMNS.map(col => `
-                    <th data-suc-sort="${col.key}" class="suc-sortable text-center cursor-pointer hover:bg-[#133863]">
+                    <th data-suc-sort="${col.key}" class="suc-sortable text-center cursor-pointer hover:bg-[#133863] ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-th' : ''}">
                         ${col.label} ${sortIndicatorHtml(AppState.sucSort, col.key)}
                     </th>
                 `).join('')}
@@ -987,7 +1012,7 @@
                     <tr data-suc-name="${r.nombre.replace(/"/g, '&quot;')}" class="suc-row selectable-row ${isSelected ? 'row-selected' : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70'}">
                         <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
                         ${METRIC_COLUMNS.map(col => `
-                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])}">${formatPct2(r[col.key])}</td>
+                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])} ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td' : ''}">${formatPct2(r[col.key])}</td>
                         `).join('')}
                     </tr>
                 `;
@@ -1167,6 +1192,7 @@
             });
             document.getElementById('filter-cluster').addEventListener('change', (e) => {
                 AppState.filters.cluster = e.target.value;
+                renderExecutiveHeader();
                 renderSucursalesTable();
             });
             document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
@@ -1176,7 +1202,7 @@
                 renderSucursalesTable();
             });
 
-            // Ordenamiento Tabla Zonas (mayor a menor al primer clic en métricas)
+            // Ordenamiento Tabla Zonas
             document.getElementById('zonas-thead-row').addEventListener('click', (e) => {
                 const th = e.target.closest('.zonas-sortable');
                 if (!th) return;
@@ -1190,7 +1216,7 @@
                 renderZonasTable();
             });
 
-            // Ordenamiento Tabla Sucursales (mayor a menor al primer clic en métricas)
+            // Ordenamiento Tabla Sucursales
             document.getElementById('suc-thead-row').addEventListener('click', (e) => {
                 const th = e.target.closest('.suc-sortable');
                 if (!th) return;
