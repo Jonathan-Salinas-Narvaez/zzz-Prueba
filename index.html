@@ -590,7 +590,7 @@
                     </span>
                 </div>
 
-                <div id="lectura-ejecutiva-content" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+                <div id="lectura-ejecutiva-content" class="grid grid-cols-1 gap-3 text-xs sm:text-sm"></div>
             </section>
 
             <!-- TABLAS DE REFERENCIA RBM (INTEGRADA / NORMAL Y REGLAS) -->
@@ -1623,7 +1623,10 @@
 
         function formatGapList(pairs, targetPct) {
             return pairs.map(([label, val]) => {
-                const gap = Math.max(0, targetPct - Number(val || 0));
+                const gap = targetPct - Number(val || 0);
+                if (gap <= 0) {
+                    return `<span class="text-emerald-700 dark:text-emerald-400 font-semibold">${label} ya cumplió con la meta</span>`;
+                }
                 return `<strong>${formatPct2(gap)}</strong> en ${label}`;
             }).join(' y ');
         }
@@ -1681,12 +1684,14 @@
                 const cobMsg = formatGapList(cobPairs, targetPct);
 
                 const reglaCol = suc.colocaciones >= 80 ? 'Colocaciones ≥ 80% OK' : 'Bloqueado: Colocaciones < 80%';
-                const vincTxt = suc.captacion === null
-                    ? 'Vinculación: sin dato de captación'
-                    : (suc.captacion >= 90 ? 'Vinculación OK (≥90%)' : 'Vinculación no paga (<90%)');
+                const vincValor = suc.captacion === null ? cmi.tr : suc.captacion;
+                const vincFuente = suc.captacion === null ? ' (según % TR)' : '';
+                const vincTxt = vincValor >= 90
+                    ? `Vinculación OK (≥90%${vincFuente})`
+                    : `Vinculación no paga (<90%${vincFuente})`;
 
                 return `
-                    <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-1.5">
+                    <div class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="font-extrabold text-[#0b2545] dark:text-blue-300">${suc.nombre}:</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0b2545] dark:bg-blue-950 dark:text-blue-200">${tipoSucNorm}</span>
