@@ -1,642 +1,1952 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="light">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Portal de Gestión y Seguimiento Comercial</title>
-<style>
-:root {
---color-primario: #4B286D; /* Morado Banco Ripley */
---color-secundario: #6D3B9E; /* Morado hover */
---color-acento: #E6007E; /* Magenta Ripley */
---color-fondo: #F4F5F8; /* Gris ejecutivo muy suave */
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadro de Mando Integral — Banco Ripley</title>
 
-*, *::before, *::after {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-}
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-html, body {
-width: 100%;
-min-height: 100vh;
-background-color: var(--color-fondo);
-}
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
 
-.container {
-width: 100%;
-min-height: 100vh;
-background: linear-gradient(135deg, #F8F9FC 0%, var(--color-fondo) 55%, #ECEEF5 100%);
-padding: 28px 32px;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-position: relative;
-overflow: hidden;
-}
+    <!-- SheetJS (xlsx.full.min.js) para lectura de Google Sheets / Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-/* Fondo dinámico con un único gráfico de línea en movimiento */
-.bg-line-layer {
-position: absolute;
-inset: 0;
-z-index: 1;
-pointer-events: none;
-overflow: hidden;
-opacity: 0.25;
-}
+    <!-- html2canvas para exportación a imagen PNG -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
-.bg-line-svg {
-width: 200%;
-height: 100%;
-position: absolute;
-top: 110px;
-left: 0;
-animation: panLineBg 18s linear infinite;
-}
-
-.line-stroke-primary {
-stroke: var(--color-primario);
-stroke-width: 2.5;
-fill: none;
-animation: dashFlow 9s linear infinite;
-}
-
-@keyframes panLineBg {
-0% { transform: translateX(0%); }
-100% { transform: translateX(-50%); }
-}
-
-@keyframes dashFlow {
-0% { stroke-dashoffset: 0; }
-100% { stroke-dashoffset: -280; }
-}
-
-.content-layer {
-position: relative;
-z-index: 3;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-flex: 1;
-}
-
-/* Header Ejecutivo + Logos arriba a la derecha */
-.header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 20px;
-background: rgba(255, 255, 255, 0.92);
-backdrop-filter: blur(8px);
-padding: 18px 26px;
-border-radius: 16px;
-box-shadow: 0 4px 20px rgba(75, 40, 109, 0.08);
-border-left: 6px solid var(--color-primario);
-margin-bottom: 24px;
-position: relative;
-}
-
-.header-title h1 {
-font-size: 28px;
-font-weight: 700;
-color: #1E1E2F;
-letter-spacing: -0.4px;
-}
-
-.header-title p {
-font-size: 15px;
-color: #6B7280;
-margin-top: 5px;
-}
-
-/* Contenedor de ambos logos en esquina superior derecha */
-.header-logos {
-display: flex;
-align-items: center;
-gap: 14px;
-flex-shrink: 0;
-}
-
-.brand-logo-box {
-height: 76px;
-border-radius: 12px;
-overflow: hidden;
-border: 2px solid var(--color-primario);
-box-shadow: 0 4px 14px rgba(75, 40, 109, 0.22);
-background: #1E1E2F;
-display: flex;
-align-items: center;
-justify-content: center;
-}
-
-.brand-logo-box video {
-height: 100%;
-width: auto;
-max-width: 280px;
-object-fit: contain;
-display: block;
-}
-
-/* Grid Principal: 5 Tarjetas en una línea superior en pantallas anchas */
-.cards-grid {
-display: grid;
-grid-template-columns: repeat(5, 1fr);
-gap: 16px;
-align-items: start;
-}
-
-/* Aparición de tarjetas al entrar al reporte */
-.card {
-background: rgba(255, 255, 255, 0.96);
-border-radius: 16px;
-padding: 22px 18px;
-box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
-border: 1px solid rgba(75, 40, 109, 0.09);
-transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-position: relative;
-overflow: hidden;
-animation: cardEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.cards-grid .card:nth-child(1) { animation-delay: 0.15s; }
-.cards-grid .card:nth-child(2) { animation-delay: 0.28s; }
-.cards-grid .card:nth-child(3) { animation-delay: 0.41s; }
-.cards-grid .card:nth-child(4) { animation-delay: 0.54s; }
-.cards-grid .card:nth-child(5) { animation-delay: 0.67s; }
-.cards-grid .card:nth-child(6) { animation-delay: 0.80s; }
-
-@keyframes cardEntrance {
-0% {
-opacity: 0;
-transform: translateY(22px) scale(0.97);
-}
-100% {
-opacity: 1;
-transform: translateY(0) scale(1);
-}
-}
-
-/* Efecto Zoom al pasar el cursor */
-.card:hover {
-transform: translateY(-6px) scale(1.03);
-box-shadow: 0 16px 32px rgba(75, 40, 109, 0.16);
-border-color: rgba(75, 40, 109, 0.3);
-z-index: 10;
-}
-
-.card-top-bar {
-position: absolute;
-top: 0;
-left: 0;
-width: 100%;
-height: 4px;
-background: linear-gradient(90deg, var(--color-primario), var(--color-acento));
-}
-
-.icon-box {
-width: 48px;
-height: 48px;
-border-radius: 14px;
-background: rgba(75, 40, 109, 0.08);
-color: var(--color-primario);
-display: flex;
-align-items: center;
-justify-content: center;
-margin-bottom: 16px;
-overflow: hidden;
-}
-
-.icon-box video {
-width: 100%;
-height: 100%;
-object-fit: cover;
-display: block;
-}
-
-.card h2 {
-font-size: 16.5px;
-font-weight: 700;
-color: #1F2937;
-margin-bottom: 8px;
-}
-
-.card p.desc {
-font-size: 12.5px;
-color: #6B7280;
-line-height: 1.48;
-margin-bottom: 20px;
-min-height: 54px;
-}
-
-/* Botón Directo (Seguimiento Online / Cuadro de mando integral) */
-.btn-direct {
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
-padding: 11px 14px;
-background: var(--color-primario);
-color: #FFFFFF !important;
-text-decoration: none;
-border-radius: 10px;
-font-size: 13px;
-font-weight: 600;
-transition: background 0.2s ease;
-cursor: pointer;
-}
-
-.btn-direct:hover {
-background: var(--color-secundario);
-}
-
-/* Acordeón Desplegable de Meses (<details>) */
-details {
-width: 100%;
-}
-
-summary {
-list-style: none;
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
-padding: 11px 14px;
-background: #F3F0F7;
-color: var(--color-primario);
-border: 1px solid rgba(75, 40, 109, 0.2);
-border-radius: 10px;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-transition: all 0.2s ease;
-}
-
-summary::-webkit-details-marker {
-display: none;
-}
-
-summary:hover {
-background: var(--color-primario);
-color: #FFFFFF;
-}
-
-details[open] summary {
-background: var(--color-primario);
-color: #FFFFFF;
-border-bottom-left-radius: 4px;
-border-bottom-right-radius: 4px;
-}
-
-.arrow-icon {
-transition: transform 0.25s ease;
-}
-
-details[open] .arrow-icon {
-transform: rotate(180deg);
-}
-
-/* Cuadrícula de 12 Meses */
-.months-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 6px;
-padding: 10px;
-background: #FAF9FC;
-border: 1px solid rgba(75, 40, 109, 0.15);
-border-top: none;
-border-bottom-left-radius: 12px;
-border-bottom-right-radius: 12px;
-animation: fadeIn 0.25s ease-in-out;
-}
-
-@keyframes fadeIn {
-from { opacity: 0; transform: translateY(-4px); }
-to { opacity: 1; transform: translateY(0); }
-}
-
-/* Mes Habilitado vs Mes Pendiente */
-.month-link {
-display: block;
-text-align: center;
-padding: 7px 2px;
-border-radius: 8px;
-font-size: 11.5px;
-font-weight: 600;
-text-decoration: none;
-transition: all 0.2s ease;
-cursor: pointer;
-}
-
-.month-active {
-background: #FFFFFF;
-color: var(--color-primario) !important;
-border: 1px solid rgba(75, 40, 109, 0.3);
-box-shadow: 0 2px 5px rgba(75, 40, 109, 0.08);
-}
-
-.month-active:hover {
-background: var(--color-acento);
-color: #FFFFFF !important;
-border-color: var(--color-acento);
-transform: scale(1.03);
-}
-
-.month-disabled {
-background: #EFEFF2;
-color: #9CA3AF;
-border: 1px solid transparent;
-cursor: not-allowed;
-pointer-events: none;
-}
-
-/* Footer */
-.footer {
-margin-top: 28px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 12px;
-flex-wrap: wrap;
-font-size: 12px;
-color: #6B7280;
-padding: 0 8px;
-}
-
-.legend {
-display: flex;
-align-items: center;
-gap: 14px;
-}
-
-.dot {
-display: inline-block;
-width: 8px;
-height: 8px;
-border-radius: 50%;
-margin-right: 5px;
-background: var(--color-primario);
-}
-
-.dot-disabled {
-background: #D1D5DB;
-}
-
-@media (max-width: 1360px) {
-.cards-grid {
-grid-template-columns: repeat(3, 1fr);
-}
-}
-
-@media (max-width: 1080px) {
-.header {
-flex-direction: column;
-align-items: flex-start;
-}
-.header-logos {
-flex-wrap: wrap;
-}
-}
-
-@media (max-width: 960px) {
-.cards-grid {
-grid-template-columns: repeat(2, 1fr);
-}
-}
-
-@media (max-width: 640px) {
-.cards-grid {
-grid-template-columns: 1fr;
-}
-.container {
-padding: 20px 16px;
-}
-.header-title h1 {
-font-size: 24px;
-}
-.header-title p {
-font-size: 14px;
-}
-.brand-logo-box {
-height: 64px;
-}
-}
-</style>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .dash-table th, .dash-table td {
+            border-right: 1px solid #cbd5e1;
+        }
+        .dark .dash-table th, .dark .dash-table td {
+            border-right-color: #334155;
+        }
+        .dash-table th:last-child, .dash-table td:last-child {
+            border-right: none;
+        }
+        .dash-table tbody tr {
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .dark .dash-table tbody tr {
+            border-bottom-color: #334155;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .compact-table th {
+            padding: 0.5rem 0.45rem;
+            font-size: 0.7rem;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .compact-table td {
+            padding: 0.45rem 0.45rem;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+        .col-highlight-th {
+            background-color: #173f73 !important;
+            box-shadow: inset 0 -3px 0 #34d399;
+        }
+        .col-highlight-td {
+            background-color: rgba(219, 234, 254, 0.55);
+        }
+        .dark .col-highlight-td {
+            background-color: rgba(30, 58, 138, 0.28);
+        }
+        .selectable-row {
+            cursor: pointer;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .row-selected {
+            background-color: #dbeafe !important;
+            box-shadow: inset 4px 0 0 #0b2545;
+        }
+        .dark .row-selected {
+            background-color: rgba(30, 58, 138, 0.55) !important;
+            box-shadow: inset 4px 0 0 #60a5fa;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.8);
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-<!-- FONDO DINÁMICO CON UN ÚNICO GRÁFICO DE LÍNEA EN MOVIMIENTO -->
-<div class="bg-line-layer">
-<svg class="bg-line-svg" viewBox="0 0 2400 800" preserveAspectRatio="none">
-<polyline class="line-stroke-primary" points="0,560 150,480 300,520 450,360 600,410 750,260 900,310 1050,210 1200,560 1350,480 1500,520 1650,360 1800,410 1950,260 2100,310 2250,210 2400,560"></polyline>
-</svg>
-</div>
+<body class="bg-[#f4f6f9] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-600 selection:text-white flex flex-col">
 
-<div class="content-layer">
-<div>
-<!-- ENCABEZADO -->
-<div class="header">
-<div class="header-title">
-<h1>Portal de Gestión y Seguimiento Comercial</h1>
-<p>Seleccione un módulo para acceder al tablero ejecutivo correspondiente</p>
-</div>
-<div class="header-logos">
-<!-- Logo 1 -->
-<div class="brand-logo-box" title="Logo animado 1">
-<video autoplay loop muted playsinline preload="auto">
-<source src="./Screen_Recording_20261206_135304_Instagram.mp4" type="video/mp4" />
-<source src="https://raw.githubusercontent.com/Jonathan-Salinas-Narvaez/Seguimiento-Prueba/main/Screen_Recording_20261206_135304_Instagram.mp4" type="video/mp4" />
-</video>
-</div>
-<!-- Logo 2 -->
-<div class="brand-logo-box" title="Logo animado 2">
-<video autoplay loop muted playsinline preload="auto">
-<source src="./InShot_20261210_100936911.mp4" type="video/mp4" />
-<source src="https://raw.githubusercontent.com/Jonathan-Salinas-Narvaez/Seguimiento-Prueba/df88ef37f532116839cacf733b274347cd5ce967/InShot_20261210_100936911.mp4" type="video/mp4" />
-</video>
-</div>
-</div>
-</div>
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-<!-- TARJETAS PRINCIPALES -->
-<div class="cards-grid">
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN Y CONTROL -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#0b2545] text-white p-2 rounded-lg shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
+                            Cuadro de Mando Integral
+                        </span>
+                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Google Sheets • Conectando...
+                        </span>
+                    </div>
+                    <p id="file-info-text" class="text-xs text-slate-500 dark:text-slate-400">
+                        Origen: <strong class="font-semibold text-[#0b2545] dark:text-blue-400">Google Sheets</strong> • Hojas: <strong class="font-semibold text-[#0b2545] dark:text-blue-400">CM Zonas, CM Tiendas, RBM Tiendas, Campañas, CM</strong>
+                    </p>
+                </div>
+            </div>
 
-<!-- TARJETA 1: SEGUIMIENTO ONLINE RETAIL -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/15576/15576143.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Seguimiento Online Retail</h2>
-<p class="desc">Monitoreo en tiempo real de indicadores comerciales, metas y avance diario de tiendas.</p>
-<a href="https://jonathan-salinas-narvaez.github.io/seguimiento-dashboard/" target="_blank" rel="noopener noreferrer" class="btn-direct">
-<span>Ingresar al Dashboard</span>
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-<polyline points="15 3 21 3 21 9"></polyline>
-<line x1="10" y1="14" x2="21" y2="3"></line>
-</svg>
-</a>
-</div>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Botón Sincronizar Google Sheets -->
+                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95">
+                    <svg id="icon-sync-gs" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span id="sync-gs-text">Sincronizar Google Sheet</span>
+                </button>
 
-<!-- TARJETA 2: PULSO DIARIO RETAIL -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/19013/19013045.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Pulso Diario Retail</h2>
-<p class="desc">Consolidado mensual de productividad, captación y desempeño operativo Financiero/Retail.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Noviembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Noviembre</a>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <!-- Selector de intervalo automático -->
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <span class="font-semibold text-slate-600 dark:text-slate-300 hidden sm:inline">Auto:</span>
+                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#0b2545] dark:text-blue-400 focus:outline-none cursor-pointer">
+                        <option value="1">1 min</option>
+                        <option value="3">3 min</option>
+                        <option value="5" selected>5 min</option>
+                        <option value="10">10 min</option>
+                        <option value="15">15 min</option>
+                        <option value="0">Manual</option>
+                    </select>
+                </div>
 
-<!-- TARJETA 3: PULSO DIARIO BANCO -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/17204/17204093.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Pulso Diario Banco</h2>
-<p class="desc">Resultados financieros, colocaciones, avances y métricas clave de sucursal.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Banco-Noviembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Noviembre</a>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Banco-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <button id="btn-refresh-report" type="button" title="Actualizar informe ahora" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#0b2545] hover:bg-[#133863] text-white shadow-sm transition-all active:scale-95">
+                    <svg id="icon-refresh-report" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Actualizar</span>
+                </button>
 
-<!-- TARJETA 4: EXPERIENCIA CLIENTES -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/19034/19034918.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Experiencia Clientes</h2>
-<p class="desc">Seguimiento mensual de satisfacción, percepción y métricas de experiencia de clientes.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<span class="month-link month-disabled">Noviembre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Experiencia-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <label for="excel-file-input" title="Cargar archivo Excel local como respaldo" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span class="hidden md:inline">Excel Local</span>
+                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden">
+                </label>
 
-<!-- TARJETA 5: GESTIÓN SEGUROS -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/13971/13971343.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Gestión Seguros</h2>
-<p class="desc">Seguimiento comercial, colocación de pólizas y cumplimiento de metas de seguros.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<span class="month-link month-disabled">Noviembre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Seguros-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <button id="btn-export-full-png" type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>PNG Reporte</span>
+                </button>
 
-<!-- TARJETA 6 (SEGUNDA FILA): CUADRO DE MANDO INTEGRAL -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/19005/19005363.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Cuadro de mando integral</h2>
-<p class="desc">Visión ejecutiva consolidada de indicadores estratégicos y cumplimiento de objetivos.</p>
-<a href="https://jonathan-salinas-narvaez.github.io/cuadro-de-mando/" target="_blank" rel="noopener noreferrer" class="btn-direct">
-<span>Ingresar al Dashboard</span>
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-<polyline points="15 3 21 3 21 9"></polyline>
-<line x1="10" y1="14" x2="21" y2="3"></line>
-</svg>
-</a>
-</div>
+                <button id="btn-theme-toggle" type="button" aria-label="Alternar modo claro y oscuro" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors">
+                    <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
 
-</div>
-</div>
+    <!-- ESTADO INICIAL (CARGA DESDE GOOGLE SHEETS O ARCHIVO LOCAL) -->
+    <section id="empty-state-panel" class="flex-1 flex items-center justify-center px-4 py-10">
+        <div id="dropzone-card" class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-11 text-center shadow-sm transition-all">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                </svg>
+            </div>
 
-<!-- PIE DE PÁGINA -->
-<div class="footer">
-<div class="legend">
-<span><span class="dot"></span>Período disponible</span>
-<span><span class="dot dot-disabled"></span>Próximamente</span>
-</div>
-<div>Uso Interno</div>
-</div>
-</div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 mb-3">
+                Google Sheets Live • CMI & RBM por Sucursal
+            </span>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Cuadro de Mando Integral
+            </h1>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">
+                Seguimiento Ejecutivo por Zona, Sucursal, Cluster y RBM
+            </p>
+
+            <p id="initial-gs-msg" class="text-sm text-slate-600 dark:text-slate-400 mt-3 max-w-lg mx-auto leading-relaxed">
+                Conectando automáticamente con la planilla de <strong class="font-semibold text-slate-800 dark:text-slate-200">Google Sheets</strong> configurada, o arrastra un archivo Excel local aquí.
+            </p>
+
+            <div id="upload-error-box" class="hidden mt-5 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-left">
+                <p id="upload-error-text" class="text-xs sm:text-sm font-semibold text-rose-700 dark:text-rose-300 break-words"></p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span>Cargar desde Google Sheets</span>
+                </button>
+
+                <label for="excel-file-input" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Cargar Archivo Local</span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL DEL DASHBOARD -->
+    <div id="dashboard-wrapper" class="hidden max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-4">
+
+        <!-- BARRA DE PESTAÑAS -->
+        <nav aria-label="Pestañas del reporte" class="flex flex-wrap items-center gap-2 border-b-2 border-slate-200 dark:border-slate-800 pb-2">
+            <button type="button" id="tab-btn-cmi" data-tab="cmi" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold bg-[#0b2545] text-white shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+                </svg>
+                <span>Cuadro de Mando Integral</span>
+            </button>
+
+            <button type="button" id="tab-btn-rbm" data-tab="rbm" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <span>RBM por Sucursal</span>
+            </button>
+        </nav>
+
+        <!-- PANEL 1: CUADRO DE MANDO INTEGRAL -->
+        <main id="tab-panel-cmi" class="space-y-4 bg-[#f4f6f9] dark:bg-slate-950">
+
+            <!-- ENCABEZADO EJECUTIVO (Afectado por filtro Zona, Sucursal y Clusters) -->
+            <section class="rounded-xl bg-[#0b2545] text-white p-5 sm:p-6 shadow-md border border-[#133863]">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-200/90">
+                                BANCO RIPLEY • REPORTE EJECUTIVO
+                            </p>
+                            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                                Cuadro de Mando Integral
+                            </h1>
+                            <p id="cmi-header-filter-info" class="text-xs sm:text-sm text-blue-100/85 font-medium">
+                                Zona: TODAS | Sucursal: TODAS | Cluster: TODOS
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                            <!-- Logo Banco Ripley -->
+                            <div class="inline-flex items-center px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#4b187c] via-[#5c2094] to-[#461575] border border-purple-400/30 shadow-sm select-none">
+                                <div class="flex flex-col">
+                                    <span class="text-white font-extrabold text-sm sm:text-base tracking-tight leading-none">banco ripley</span>
+                                    <span class="mt-1 h-[2.5px] w-full flex rounded-full overflow-hidden">
+                                        <span class="w-1/2 bg-[#e11d48]"></span>
+                                        <span class="w-1/6 bg-[#facc15]"></span>
+                                        <span class="w-1/3 bg-[#9333ea]"></span>
+                                    </span>
+                                </div>
+                                <div class="h-6 w-[1px] bg-white/45 mx-2.5"></div>
+                                <div class="text-[10px] sm:text-[11px] leading-tight text-white">
+                                    <span class="font-bold block">Más de 20 años</span>
+                                    <span class="font-normal text-purple-100/95 block">simplificando tu vida</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-wrap md:justify-end">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span id="cmi-header-sync-text">Sincronizado</span>
+                                </span>
+                                <span id="cmi-header-rows-count" class="inline-flex items-center px-2.5 py-1 rounded bg-white/10 border border-white/20 text-[11px] font-semibold uppercase tracking-wider text-blue-100">
+                                    0 sucursales
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TARJETAS DEL MEJOR EN CADA INDICADOR -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor % Uso</span>
+                            <span id="best-uso-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="best-uso-val" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor % Adquisición</span>
+                            <span id="best-adq-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="best-adq-val" class="text-lg sm:text-xl font-extrabold text-sky-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor % Colocaciones</span>
+                            <span id="best-col-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="best-col-val" class="text-lg sm:text-xl font-extrabold text-amber-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor % Cobranza</span>
+                            <span id="best-cob-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="best-cob-val" class="text-lg sm:text-xl font-extrabold text-purple-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#1d457a] border border-emerald-400/40 rounded-lg p-3 text-center flex flex-col justify-between min-w-0 shadow-sm">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Mejor % Total Cump</span>
+                            <span id="best-total-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="best-total-val" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILTROS: ZONA, SUCURSAL, CLUSTERS -->
+            <section class="bg-white dark:bg-slate-900 rounded-lg p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="filter-zona" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">ZONA</label>
+                        <select id="filter-zona" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="ALL">Todas las Zonas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-sucursal" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">SUCURSAL</label>
+                        <select id="filter-sucursal" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="ALL">Todas las Sucursales</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-cluster" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">CLUSTERS</label>
+                        <select id="filter-cluster" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="ALL">Todos los Clusters</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button id="btn-clear-filters" type="button" class="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm px-3 py-1.5 border border-slate-300 dark:border-slate-700 transition">
+                            <span>Limpiar Filtros</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- #1. TABLA POR ZONA: CUADRO DE MANDO ZONAS (No afectada por ningún filtro) -->
+            <section id="section-cm-zonas" class="space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-sm sm:text-base font-bold text-[#0b2545] dark:text-white">
+                            Cuadro de Mando Zonas
+                        </h2>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-[#0b2545] dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                            No afectada por filtros
+                        </span>
+                    </div>
+                    <button id="btn-export-zonas-png" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b2545] hover:bg-[#133863] text-white transition self-start sm:self-auto">
+                        <span>PNG Tabla</span>
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-lg border-2 border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="dash-table compact-table w-full border-collapse">
+                            <thead>
+                                <tr id="zonas-thead-row" class="bg-[#0b2545] text-white font-semibold select-none"></tr>
+                            </thead>
+                            <tbody id="zonas-tbody"></tbody>
+                            <tfoot id="zonas-tfoot" class="bg-slate-100 dark:bg-slate-800/90 border-t-2 border-slate-400 dark:border-slate-600 font-bold text-slate-900 dark:text-white"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- #2. TABLA POR SUCURSAL: CUADRO DE MANDO SUCURSALES (Afectada por Zona y Clusters) -->
+            <section id="section-cm-sucursales" class="space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-sm sm:text-base font-bold text-[#0b2545] dark:text-white">
+                            Cuadro de Mando Sucursales
+                        </h2>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Afectada por Zona y Clusters
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="suc-search-input" placeholder="Buscar sucursal..." class="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                        <button id="btn-export-suc-png" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b2545] hover:bg-[#133863] text-white transition">
+                            <span>PNG Tabla</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-lg border-2 border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="dash-table compact-table w-full border-collapse">
+                            <thead>
+                                <tr id="suc-thead-row" class="bg-[#0b2545] text-white font-semibold select-none"></tr>
+                            </thead>
+                            <tbody id="suc-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- PANEL 2: RBM POR SUCURSAL -->
+        <main id="tab-panel-rbm" class="hidden space-y-4 bg-[#f4f6f9] dark:bg-slate-950">
+
+            <!-- 1. ENCABEZADO EJECUTIVO RBM (Afectado por filtro Zona) -->
+            <section class="rounded-xl bg-[#0b2545] text-white p-5 sm:p-6 shadow-md border border-[#133863]">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-blue-200/90">
+                                BANCO RIPLEY • RBM TIENDAS & CAMPAÑAS
+                            </p>
+                            <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                                RBM por Sucursal
+                            </h2>
+                            <p id="rbm-header-filter-info" class="text-xs sm:text-sm text-blue-100/85 font-medium">
+                                Zona: TODAS • Tipo Suc: TODOS • Hojas: RBM Tiendas y Campañas
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap md:justify-end">
+                            <span id="rbm-campaigns-badge" class="inline-flex items-center px-2.5 py-1 rounded bg-white/10 border border-white/20 text-[11px] font-semibold text-blue-100">
+                                Campañas: 0 registros
+                            </span>
+                            <button id="btn-export-rbm-png" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                                <span>PNG RBM</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TARJETAS DEL MEJOR EN RBM -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor Total</span>
+                            <span id="rbm-best-total-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="rbm-best-total-val" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor Uso%</span>
+                            <span id="rbm-best-uso-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="rbm-best-uso-val" class="text-lg sm:text-xl font-extrabold text-sky-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor Adquisición</span>
+                            <span id="rbm-best-adq-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="rbm-best-adq-val" class="text-lg sm:text-xl font-extrabold text-amber-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#163661] border border-white/15 rounded-lg p-3 text-center flex flex-col justify-between min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Mejor Colocaciones</span>
+                            <span id="rbm-best-col-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="rbm-best-col-val" class="text-lg sm:text-xl font-extrabold text-purple-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+
+                        <div class="bg-[#1d457a] border border-emerald-400/40 rounded-lg p-3 text-center flex flex-col justify-between min-w-0 shadow-sm">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Mejor Cobranza</span>
+                            <span id="rbm-best-cob-name" class="text-xs sm:text-sm font-bold text-white mt-1.5 leading-snug break-words">-</span>
+                            <span id="rbm-best-cob-val" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 tabular-nums">0,00%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FILTRO POR ZONA + TIPO SUC + META LECTURA EJECUTIVA -->
+            <section class="bg-white dark:bg-slate-900 rounded-lg p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                    <div>
+                        <label for="rbm-filter-zona" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">ZONA</label>
+                        <select id="rbm-filter-zona" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="ALL">Todas las Zonas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="rbm-filter-tipo" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">TIPO SUC</label>
+                        <select id="rbm-filter-tipo" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="ALL">Todos</option>
+                            <option value="INTEGRADA">Integrada</option>
+                            <option value="NORMAL">Normal</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="rbm-search-input" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">BUSCAR SUCURSAL</label>
+                        <input type="text" id="rbm-search-input" placeholder="Ej. La Serena..." class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                    </div>
+
+                    <div>
+                        <label for="rbm-target-select" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">META LECTURA EJECUTIVA</label>
+                        <select id="rbm-target-select" class="w-full min-h-[40px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <option value="95">95,00%</option>
+                            <option value="100" selected>100,00%</option>
+                            <option value="105">105,00%</option>
+                            <option value="110">110,00%</option>
+                            <option value="115">115,00%</option>
+                            <option value="120">120,00%</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button id="btn-rbm-reset" type="button" class="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm px-3 py-1.5 border border-slate-300 dark:border-slate-700 transition">
+                            <span>Limpiar Filtro RBM</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- #2. TABLA POR SUCURSAL: RBM Sucursales -->
+            <section id="section-rbm-sucursales" class="space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-sm sm:text-base font-bold text-[#0b2545] dark:text-white">
+                            RBM Sucursales
+                        </h3>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Hoja: RBM Tiendas • Columna: Tipo Suc
+                        </span>
+                    </div>
+                    <span id="rbm-rows-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 sucursales</span>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-lg border-2 border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="dash-table compact-table w-full border-collapse">
+                            <thead>
+                                <tr id="rbm-thead-row" class="bg-[#0b2545] text-white font-semibold select-none"></tr>
+                            </thead>
+                            <tbody id="rbm-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- #9. LECTURA EJECUTIVA AUTOMÁTICA -->
+            <section id="section-lectura-ejecutiva" class="bg-white dark:bg-slate-900 rounded-xl border-2 border-slate-300 dark:border-slate-700 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-[#0b2545] dark:text-white">
+                            Lectura Ejecutiva
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Construida dinámicamente desde <strong>Cuadro de Mando Integral</strong>, <strong>Tipo Suc</strong> (<em>RBM Tiendas</em>) y <em>Efect de Pago</em> (<em>CM</em>).
+                        </p>
+                    </div>
+                    <span id="lectura-meta-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0b2545] dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800 self-start sm:self-auto">
+                        Meta: 100,00%
+                    </span>
+                </div>
+
+                <div id="lectura-ejecutiva-content" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+            </section>
+
+            <!-- TABLAS DE REFERENCIA RBM (INTEGRADA / NORMAL Y REGLAS) -->
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-[#0b2545] dark:text-white">
+                        Tramos y Reglas de Premio RBM (Integrada / Normal)
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mín: 50%</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Máx: 130%</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Colocaciones ≥ 80%</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">Vinculación ≥ 90%</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Integrada -->
+                    <div class="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                        <div class="bg-[#0b2545] text-white px-3 py-2 text-xs font-bold">
+                            Integrada (10% USO TR • 30% Adq • 40% Col • 20% Cob)
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="dash-table compact-table w-full text-center">
+                                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+                                    <tr><th>Tramo RBM</th><th>USO TR</th><th>Adquisición</th><th>Colocaciones</th><th>G. Cobranza</th><th>Tramo</th></tr>
+                                </thead>
+                                <tbody id="tramos-integrada-tbody" class="tabular-nums"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Normal -->
+                    <div class="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                        <div class="bg-[#163661] text-white px-3 py-2 text-xs font-bold">
+                            Normal (10% USO TR • 30% Adq • 40% Col • 20% Cob)
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="dash-table compact-table w-full text-center">
+                                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+                                    <tr><th>Tramo RBM</th><th>USO TR</th><th>Adquisición</th><th>Colocaciones</th><th>G. Cobranza</th><th>Tramo</th></tr>
+                                </thead>
+                                <tbody id="tramos-normal-tbody" class="tabular-nums"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center text-xs text-slate-400 dark:text-slate-500 pt-1 pb-2">
+            Cuadro de Mando Integral • Banco Ripley • Fuente: <span id="footer-file-name">-</span>
+        </footer>
+    </div>
+
+<script>
+        /* =========================================================================
+           CONFIGURACIÓN DE CONEXIÓN A GOOGLE SHEETS
+           ========================================================================= */
+        const GoogleSheetConfig = {
+            spreadsheetId: '1po8SasoSFXVOJ6VdX2KI75sSka7Xjs5kh5Duen6cy7Q',
+            sheetNames: {
+                zonas: 'CM Zonas',
+                tiendas: 'CM Tiendas',
+                rbmTiendas: 'RBM Tiendas',
+                campanas: 'Campañas',
+                cm: 'CM'
+            },
+            autoRefreshMinutes: 5,
+            timerId: null,
+            isSyncing: false,
+            lastSourceMode: 'gsheet'
+        };
+
+        /* =========================================================================
+           DEFINICIÓN DE COLUMNAS DE MÉTRICAS (CMI & RBM)
+           ========================================================================= */
+        const HIGHLIGHT_KEYS = new Set(['totalCump', 'uso', 'adquisicion', 'colocaciones', 'cobranza']);
+
+        const METRIC_COLUMNS = [
+            { key: 'totalCump',    label: '% Total Cump',   aliases: ['% total cump', 'total cump', '% total cumplimiento', 'total cumplimiento'] },
+            { key: 'uso',          label: '% Uso',          aliases: ['% uso', 'uso'] },
+            { key: 'tr',           label: '% TR',           aliases: ['% tr', 'tr'] },
+            { key: 'cc',           label: '% CC',           aliases: ['% cc', 'cc'] },
+            { key: 'adquisicion',  label: '% Adquisición',  aliases: ['% adquisicion', 'adquisicion'] },
+            { key: 'sav',          label: '% SAV',          aliases: ['% sav', 'sav'] },
+            { key: 'av',           label: '% AV',           aliases: ['% av', 'av'] },
+            { key: 'consumo',      label: '% Consumo',      aliases: ['% consumo', 'consumo'] },
+            { key: 'colocaciones', label: '% Colocaciones', aliases: ['% colocaciones', 'colocaciones'] },
+            { key: 'reneCar',      label: '% RENE CAR',     aliases: ['% rene car', 'rene car'] },
+            { key: 'reneBanco',    label: '% RENE BANCO',   aliases: ['% rene banco', 'rene banco'] },
+            { key: 'cobranza',     label: '% Cobranza',     aliases: ['% cobranza', 'cobranza'] }
+        ];
+
+        const RBM_COLUMNS = [
+            { key: 'tipoSuc',      label: 'Tipo Suc',     isText: true },
+            { key: 'uso',          label: 'Uso%',         aliases: ['uso%', '% uso', 'uso', 'uso tr'] },
+            { key: 'adquisicion',  label: 'Adquisición',  aliases: ['adquisicion', '% adquisicion', 'adquisición'] },
+            { key: 'colocaciones', label: 'Colocaciones', aliases: ['colocaciones', '% colocaciones'] },
+            { key: 'cobranza',     label: 'Cobranza',     aliases: ['cobranza', '% cobranza', 'g. cobranza'] },
+            { key: 'total',        label: 'Total',        aliases: ['total', '% total', 'total cump', '% total cump', 'rbm'] },
+            { key: 'tramoLabel',   label: 'Tramo RBM',    isText: true }
+        ];
+
+        const TRAMOS_INTEGRADA = [
+            { min: 0,   max: 94.99, label: '0,00% - 94,90%', vals: ['0,000', '0,000', '0,000', '0,000', '0,000'] },
+            { min: 95,  max: 99.99, label: '95,00% - 99,90%', vals: ['0,130', '0,013', '0,039', '0,052', '0,026'] },
+            { min: 100, max: 104.99, label: '100,00% - 104,90%', vals: ['0,400', '0,040', '0,120', '0,160', '0,080'] },
+            { min: 105, max: 109.99, label: '105,00% - 109,90%', vals: ['0,420', '0,042', '0,126', '0,168', '0,084'] },
+            { min: 110, max: 114.99, label: '110,00% - 114,90%', vals: ['0,440', '0,040', '0,132', '0,176', '0,088'] },
+            { min: 115, max: 119.99, label: '115,00% - 119,90%', vals: ['0,470', '0,047', '0,141', '0,188', '0,094'] },
+            { min: 120, max: 9999,   label: '120,00% o más',   vals: ['0,490', '0,049', '0,147', '0,196', '0,098'] }
+        ];
+
+        const TRAMOS_NORMAL = [
+            { min: 0,   max: 94.99, label: '0,00% - 94,90%', vals: ['0,000', '0,000', '0,000', '0,000', '0,000'] },
+            { min: 95,  max: 99.99, label: '95,00% - 99,90%', vals: ['0,110', '0,011', '0,033', '0,044', '0,022'] },
+            { min: 100, max: 104.99, label: '100,00% - 104,90%', vals: ['0,330', '0,033', '0,099', '0,132', '0,066'] },
+            { min: 105, max: 109.99, label: '105,00% - 109,90%', vals: ['0,350', '0,035', '0,105', '0,140', '0,070'] },
+            { min: 110, max: 114.99, label: '110,00% - 114,90%', vals: ['0,370', '0,037', '0,111', '0,148', '0,074'] },
+            { min: 115, max: 119.99, label: '115,00% - 119,90%', vals: ['0,390', '0,039', '0,117', '0,156', '0,078'] },
+            { min: 120, max: 9999,   label: '120,00% o más',   vals: ['0,410', '0,041', '0,123', '0,164', '0,082'] }
+        ];
+
+        /* =========================================================================
+           ESTADO GLOBAL
+           ========================================================================= */
+        const AppState = {
+            activeTab: 'cmi',
+            hasAnyData: false,
+            fileName: '',
+            lastLocalBuffer: null,
+            lastLocalFileName: '',
+
+            zonasRows: [],
+            zonasTotalRow: null,
+            tiendasRows: [],
+            rbmRows: [],
+            campanasRows: [],
+            efectPagoBySucursal: {},
+            captacionBySucursal: {},
+
+            selectedZonaRow: null,
+            selectedSucRow: null,
+
+            filters: {
+                zona: 'ALL',
+                sucursal: 'ALL',
+                cluster: 'ALL',
+                sucSearch: ''
+            },
+
+            rbmFilters: {
+                zona: 'ALL',
+                tipoSuc: 'ALL',
+                search: '',
+                targetPct: 100
+            },
+
+            zonasSort: { key: 'nombre', dir: 'asc' },
+            sucSort: { key: 'nombre', dir: 'asc' },
+            rbmSort: { key: 'nombre', dir: 'asc' }
+        };
+
+        /* =========================================================================
+           UTILIDADES DE FORMATO, PARSEO Y REGLAS RBM
+           ========================================================================= */
+        function normalizeText(str) {
+            return String(str || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function normalizeTipoSuc(val) {
+            const norm = normalizeText(val);
+            if (norm.includes('integr')) return 'INTEGRADA';
+            if (norm.includes('norm')) return 'NORMAL';
+            return norm ? norm.toUpperCase() : 'NORMAL';
+        }
+
+        function clampRBMVar(val) {
+            const n = Number(val);
+            if (!Number.isFinite(n)) return 50;
+            return Math.min(130, Math.max(50, n));
+        }
+
+        function resolveTramoRBM(totalPct, tipoSuc, colocacionesPct, captacionPct = null) {
+            const table = normalizeTipoSuc(tipoSuc) === 'INTEGRADA' ? TRAMOS_INTEGRADA : TRAMOS_NORMAL;
+            const colocOk = Number(colocacionesPct || 0) >= 80;
+            const vincOk = captacionPct === null ? null : Number(captacionPct) >= 90;
+
+            if (!colocOk) {
+                return { label: 'Sin tramo (<80% Col)', colocOk: false, vincOk };
+            }
+            const t = table.find(row => totalPct >= row.min && totalPct <= row.max) || table[0];
+            return { label: t.label, colocOk: true, vincOk };
+        }
+
+        function formatPct2(value) {
+            const num = Number(value);
+            if (!Number.isFinite(num)) return '0,00%';
+            return `${num.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+        }
+
+        function parseNumberFlexible(val) {
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            if (val === null || val === undefined || val === '') return 0;
+
+            let str = String(val).trim();
+            if (!str || ['-', 'n/a', '#n/a', 'nan', '#div/0!', '#value!', '#ref!'].includes(str.toLowerCase())) {
+                return 0;
+            }
+            str = str.replace(/[$%\s\u00A0]/g, '');
+            if (!str) return 0;
+
+            const hasComma = str.includes(',');
+            const hasDot = str.includes('.');
+            if (hasComma && hasDot) {
+                if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (hasComma) {
+                const parts = str.split(',');
+                if (parts.length === 2 && parts[1].length > 0 && parts[1].length <= 6) {
+                    str = parts[0].replace(/,/g, '') + '.' + parts[1];
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            }
+            const num = Number(str);
+            return Number.isFinite(num) ? num : 0;
+        }
+
+        function parsePctCell(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') {
+                if (!Number.isFinite(val)) return 0;
+                if (val !== 0 && Math.abs(val) <= 3) return val * 100;
+                return val;
+            }
+            const rawStr = String(val).trim();
+            if (!rawStr) return 0;
+            const hasPercent = rawStr.includes('%');
+            const parsed = parseNumberFlexible(rawStr);
+            if (!hasPercent && parsed !== 0 && Math.abs(parsed) <= 3) {
+                return parsed * 100;
+            }
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function pctColorClass(val) {
+            if (val >= 100) return 'text-emerald-700 dark:text-emerald-400 font-bold';
+            if (val >= 85) return 'text-amber-600 dark:text-amber-400 font-semibold';
+            return 'text-rose-600 dark:text-rose-400 font-semibold';
+        }
+
+        function notifyUser(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-700 text-white border-emerald-500',
+                error: 'bg-rose-700 text-white border-rose-500',
+                warning: 'bg-amber-700 text-white border-amber-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        /* =========================================================================
+           LECTURA DE WORKBOOK (GOOGLE SHEETS MULTI-HOJA O EXCEL LOCAL)
+           ========================================================================= */
+        function findSheetByCandidates(workbook, candidates) {
+            if (!workbook || !workbook.SheetNames) return null;
+            for (const cand of candidates) {
+                const normCand = normalizeText(cand);
+                const exact = workbook.SheetNames.find(name => normalizeText(name) === normCand);
+                if (exact) return exact;
+            }
+            for (const cand of candidates) {
+                const normCand = normalizeText(cand);
+                const partial = workbook.SheetNames.find(name => normalizeText(name).includes(normCand));
+                if (partial) return partial;
+            }
+            return null;
+        }
+
+        function fetchSingleSheetGviz(spreadsheetId, sheetName) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'gvizSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                const timeout = setTimeout(() => {
+                    cleanup();
+                    reject(new Error(`Tiempo de espera agotado al consultar la hoja "${sheetName}".`));
+                }, 12000);
+
+                function cleanup() {
+                    clearTimeout(timeout);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function (payload) {
+                    cleanup();
+                    if (!payload || payload.status === 'error' || !payload.table) {
+                        reject(new Error(`No se pudo leer la hoja "${sheetName}" desde Google Sheets.`));
+                        return;
+                    }
+                    const cols = payload.table.cols || [];
+                    const colIndices = cols.map((col, idx) => {
+                        if (col && col.id && /^[A-Z]+$/i.test(col.id.trim())) {
+                            return XLSX.utils.decode_col(col.id.trim().toUpperCase());
+                        }
+                        return idx;
+                    });
+                    const rows = (payload.table.rows || []).map(r => {
+                        const rowArr = [];
+                        (r.c || []).forEach((cell, idx) => {
+                            const targetCol = colIndices[idx] !== undefined ? colIndices[idx] : idx;
+                            if (!cell) {
+                                rowArr[targetCol] = '';
+                            } else if (cell.v !== undefined && cell.v !== null) {
+                                rowArr[targetCol] = cell.v;
+                            } else {
+                                rowArr[targetCol] = (cell.f !== undefined && cell.f !== null) ? cell.f : '';
+                            }
+                        });
+                        return rowArr;
+                    });
+                    resolve(rows);
+                };
+
+                script.onerror = function () {
+                    cleanup();
+                    reject(new Error(`Error de red al consultar la hoja "${sheetName}".`));
+                };
+
+                const encodedSheet = encodeURIComponent(sheetName);
+                script.src = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?sheet=${encodedSheet}&headers=0&tqx=responseHandler:${callbackName}&t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function downloadWorkbookFromGoogleSheet() {
+            const id = GoogleSheetConfig.spreadsheetId;
+            const cacheBuster = Date.now();
+
+            try {
+                const urlXlsx = `https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx&t=${cacheBuster}&r=${Math.random().toString(36).slice(2)}`;
+                const resp = await fetch(urlXlsx, { method: 'GET', cache: 'no-store' });
+                if (resp.ok) {
+                    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('text/html')) {
+                        const buf = await resp.arrayBuffer();
+                        if (buf && buf.byteLength > 0) {
+                            return XLSX.read(new Uint8Array(buf), { type: 'array' });
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            const wb = XLSX.utils.book_new();
+            const sheetNamesList = [
+                GoogleSheetConfig.sheetNames.zonas,
+                GoogleSheetConfig.sheetNames.tiendas,
+                GoogleSheetConfig.sheetNames.rbmTiendas,
+                GoogleSheetConfig.sheetNames.campanas,
+                GoogleSheetConfig.sheetNames.cm
+            ];
+            let loadedAny = false;
+            for (const name of sheetNamesList) {
+                try {
+                    const matrix = await fetchSingleSheetGviz(id, name);
+                    if (Array.isArray(matrix) && matrix.length > 0) {
+                        const ws = XLSX.utils.aoa_to_sheet(matrix);
+                        XLSX.utils.book_append_sheet(wb, ws, name);
+                        loadedAny = true;
+                    }
+                } catch (_) {}
+            }
+
+            if (!loadedAny) {
+                throw new Error('Google Sheets rechazó el acceso. Verifica que esté compartido como "Cualquier persona con el enlace (Lector)".');
+            }
+            return wb;
+        }
+
+        /* =========================================================================
+           PARSERS DE HOJAS
+           ========================================================================= */
+        function findHeaderRowIndex(matrix, extraAliases = []) {
+            let bestIdx = 0;
+            let bestScore = -1;
+            const checkRows = Math.min(matrix.length, 25);
+            const allAliases = [...METRIC_COLUMNS.flatMap(c => c.aliases), ...extraAliases];
+
+            for (let r = 0; r < checkRows; r++) {
+                const rowNorm = (matrix[r] || []).map(c => normalizeText(c));
+                let score = 0;
+                if (rowNorm.some(c => ['zona', 'zonas', 'sucursal', 'tienda', 'local'].includes(c))) score += 2;
+                for (const a of allAliases) {
+                    if (rowNorm.some(h => h === a || h.includes(a))) score += 1;
+                }
+                if (score > bestScore && score >= 2) {
+                    bestScore = score;
+                    bestIdx = r;
+                }
+            }
+            return bestIdx;
+        }
+
+        function findColIdx(headerRow, aliases, fallbackIdx = -1) {
+            for (const a of aliases) {
+                const exact = headerRow.findIndex(h => h === a);
+                if (exact !== -1) return exact;
+            }
+            for (const a of aliases) {
+                const inc = headerRow.findIndex(h => h.includes(a));
+                if (inc !== -1) return inc;
+            }
+            return fallbackIdx;
+        }
+
+        function parseGenericCMSheet(worksheet, entityType) {
+            if (!worksheet) return { rows: [], totalRow: null };
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
+            if (!matrix || matrix.length < 2) return { rows: [], totalRow: null };
+
+            const headerIdx = findHeaderRowIndex(matrix);
+            const headerRow = (matrix[headerIdx] || []).map(c => normalizeText(c));
+
+            const idxZona = findColIdx(headerRow, ['zona', 'zonas', 'region'], -1);
+            const idxSucursal = findColIdx(headerRow, ['sucursal', 'sucursales', 'tienda', 'tiendas', 'local', 'nombre'], -1);
+            const idxCluster = findColIdx(headerRow, ['cluster', 'clusters', 'segmento', 'grupo'], -1);
+
+            const metricIdxs = {};
+            for (const col of METRIC_COLUMNS) {
+                metricIdxs[col.key] = findColIdx(headerRow, col.aliases, -1);
+            }
+
+            const items = [];
+            let totalRow = null;
+
+            for (let r = headerIdx + 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
+
+                const rawZona = idxZona !== -1 ? String(row[idxZona] ?? '').trim() : '';
+                const rawSuc = idxSucursal !== -1 ? String(row[idxSucursal] ?? '').trim() : '';
+                const rawCluster = idxCluster !== -1 ? String(row[idxCluster] ?? '').trim() : '';
+
+                const nameVal = entityType === 'zona' ? (rawZona || rawSuc) : (rawSuc || rawZona);
+                if (!nameVal) continue;
+
+                const normName = normalizeText(nameVal);
+                if (['zona', 'zonas', 'sucursal', 'tienda'].includes(normName)) continue;
+
+                const entry = {
+                    nombre: nameVal.toUpperCase(),
+                    zona: (rawZona || (entityType === 'zona' ? nameVal : 'SIN ZONA')).toUpperCase(),
+                    cluster: rawCluster ? rawCluster.toUpperCase() : 'SIN CLUSTER'
+                };
+
+                for (const col of METRIC_COLUMNS) {
+                    const cIdx = metricIdxs[col.key];
+                    entry[col.key] = cIdx !== -1 ? parsePctCell(row[cIdx]) : 0;
+                }
+
+                if (normName === 'total' || normName === 'total general' || normName.startsWith('total ')) {
+                    if (entityType === 'zona') {
+                        entry.nombre = 'TOTAL';
+                        totalRow = entry;
+                    }
+                    continue;
+                }
+
+                items.push(entry);
+            }
+
+            return { rows: items, totalRow };
+        }
+
+        function parseRBMTiendasSheet(worksheet, fallbackTiendasRows = []) {
+            if (!worksheet) return [];
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
+            if (!matrix || matrix.length < 2) return [];
+
+            const headerIdx = findHeaderRowIndex(matrix, ['tipo suc', 'uso%', 'adquisicion', 'colocaciones', 'cobranza', 'total']);
+            const headerRow = (matrix[headerIdx] || []).map(c => normalizeText(c));
+
+            const idxZona = findColIdx(headerRow, ['zona', 'zonas', 'region'], -1);
+            const idxSuc = findColIdx(headerRow, ['sucursal', 'sucursales', 'tienda', 'tiendas', 'local', 'nombre'], -1);
+            const idxTipoSuc = findColIdx(headerRow, ['tipo suc', 'tipo sucursal', 'tipo_suc', 'modelo'], -1);
+            const idxCaptacion = findColIdx(headerRow, ['captacion', 'captación', 'vinculacion', 'vinculación'], -1);
+
+            const colIdxs = {};
+            for (const col of RBM_COLUMNS) {
+                if (col.aliases) colIdxs[col.key] = findColIdx(headerRow, col.aliases, -1);
+            }
+
+            const zonaBySuc = {};
+            for (const t of fallbackTiendasRows) {
+                zonaBySuc[normalizeText(t.nombre)] = t.zona;
+            }
+
+            const rows = [];
+            for (let r = headerIdx + 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
+
+                const rawSuc = idxSuc !== -1 ? String(row[idxSuc] ?? '').trim() : String(row[0] ?? '').trim();
+                if (!rawSuc) continue;
+
+                const normSuc = normalizeText(rawSuc);
+                if (['sucursal', 'tienda', 'total', 'total general'].includes(normSuc)) continue;
+
+                const rawZona = idxZona !== -1 ? String(row[idxZona] ?? '').trim() : '';
+                const zona = (rawZona || zonaBySuc[normSuc] || 'SIN ZONA').toUpperCase();
+                const tipoSuc = idxTipoSuc !== -1 ? normalizeTipoSuc(row[idxTipoSuc]) : 'NORMAL';
+                const captacion = idxCaptacion !== -1 ? parsePctCell(row[idxCaptacion]) : null;
+
+                const uso = colIdxs.uso !== -1 ? parsePctCell(row[colIdxs.uso]) : 0;
+                const adquisicion = colIdxs.adquisicion !== -1 ? parsePctCell(row[colIdxs.adquisicion]) : 0;
+                const colocaciones = colIdxs.colocaciones !== -1 ? parsePctCell(row[colIdxs.colocaciones]) : 0;
+                const cobranza = colIdxs.cobranza !== -1 ? parsePctCell(row[colIdxs.cobranza]) : 0;
+                let total = colIdxs.total !== -1 ? parsePctCell(row[colIdxs.total]) : 0;
+
+                if (colIdxs.total === -1) {
+                    const cUso = clampRBMVar(uso);
+                    const cAdq = clampRBMVar(adquisicion);
+                    const cCol = clampRBMVar(colocaciones);
+                    const cCob = clampRBMVar(cobranza);
+                    total = cUso * 0.10 + cAdq * 0.30 + cCol * 0.40 + cCob * 0.20;
+                }
+
+                const tramoInfo = resolveTramoRBM(total, tipoSuc, colocaciones, captacion);
+
+                rows.push({
+                    nombre: rawSuc.toUpperCase(),
+                    zona,
+                    tipoSuc,
+                    uso,
+                    adquisicion,
+                    colocaciones,
+                    cobranza,
+                    total,
+                    captacion,
+                    tramoLabel: tramoInfo.label,
+                    colocOk: tramoInfo.colocOk,
+                    vincOk: tramoInfo.vincOk
+                });
+            }
+
+            return rows;
+        }
+
+        function parseCampanasSheet(worksheet) {
+            if (!worksheet) return [];
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
+            if (!matrix || matrix.length < 2) return [];
+            return matrix.slice(1).filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
+        }
+
+        function parseEfectPagoFromCM(worksheet) {
+            const map = {};
+            if (!worksheet) return map;
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
+            if (!matrix || matrix.length < 2) return map;
+
+            const headerIdx = findHeaderRowIndex(matrix, ['efect de pago', 'efectividad de pago', 'efect pago']);
+            const headerRow = (matrix[headerIdx] || []).map(c => normalizeText(c));
+            const idxSuc = findColIdx(headerRow, ['sucursal', 'tienda', 'local', 'nombre'], 0);
+            const idxEfect = findColIdx(headerRow, ['efect de pago', 'efectividad de pago', 'efect pago', 'efectividad'], -1);
+            if (idxEfect === -1) return map;
+
+            for (let r = headerIdx + 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                const suc = String(row[idxSuc] ?? '').trim();
+                if (!suc) continue;
+                map[normalizeText(suc)] = parsePctCell(row[idxEfect]);
+            }
+            return map;
+        }
+
+        function processWorkbook(workbook, sourceLabel, isFromGoogleSheet = false) {
+            const errorBox = document.getElementById('upload-error-box');
+            const errorText = document.getElementById('upload-error-text');
+            if (errorBox) errorBox.classList.add('hidden');
+
+            const zonasSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.zonas, 'cm zonas', 'cm_zonas', 'zonas']);
+            const tiendasSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.tiendas, 'cm tiendas', 'cm_tiendas', 'tiendas', 'sucursales']);
+            const rbmSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.rbmTiendas, 'rbm tiendas', 'rbm_tiendas', 'rbm']);
+            const campanasSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.campanas, 'campanas', 'campañas']);
+            const cmSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.cm, 'cm']);
+
+            const zonasParsed = zonasSheetKey ? parseGenericCMSheet(workbook.Sheets[zonasSheetKey], 'zona') : { rows: [], totalRow: null };
+            const tiendasParsed = tiendasSheetKey ? parseGenericCMSheet(workbook.Sheets[tiendasSheetKey], 'tienda') : { rows: [], totalRow: null };
+
+            const zonasRows = zonasParsed.rows;
+            const tiendasRows = tiendasParsed.rows;
+            const rbmRows = rbmSheetKey
+                ? parseRBMTiendasSheet(workbook.Sheets[rbmSheetKey], tiendasRows)
+                : tiendasRows.map(t => {
+                    const tramoInfo = resolveTramoRBM(t.totalCump, 'NORMAL', t.colocaciones, null);
+                    return {
+                        nombre: t.nombre,
+                        zona: t.zona,
+                        tipoSuc: 'NORMAL',
+                        uso: t.uso,
+                        adquisicion: t.adquisicion,
+                        colocaciones: t.colocaciones,
+                        cobranza: t.cobranza,
+                        total: t.totalCump,
+                        captacion: null,
+                        tramoLabel: tramoInfo.label,
+                        colocOk: tramoInfo.colocOk,
+                        vincOk: tramoInfo.vincOk
+                    };
+                });
+
+            const campanasRows = campanasSheetKey ? parseCampanasSheet(workbook.Sheets[campanasSheetKey]) : [];
+            const efectPagoMap = cmSheetKey ? parseEfectPagoFromCM(workbook.Sheets[cmSheetKey]) : {};
+
+            if (zonasRows.length === 0 && tiendasRows.length === 0 && rbmRows.length === 0) {
+                const msg = `No se encontraron datos válidos. Hojas disponibles: [${workbook.SheetNames.join(', ')}]`;
+                if (errorText && errorBox) {
+                    errorText.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+                notifyUser(msg, 'error');
+                return;
+            }
+
+            AppState.hasAnyData = true;
+            AppState.fileName = sourceLabel;
+            AppState.zonasRows = zonasRows;
+            AppState.zonasTotalRow = zonasParsed.totalRow;
+            AppState.tiendasRows = tiendasRows;
+            AppState.rbmRows = rbmRows;
+            AppState.campanasRows = campanasRows;
+            AppState.efectPagoBySucursal = efectPagoMap;
+
+            activateDashboard(sourceLabel, isFromGoogleSheet);
+            populateFilters();
+            renderAll();
+
+            if (!isFromGoogleSheet) {
+                notifyUser(`Archivo cargado: ${tiendasRows.length} sucursales CMI y ${rbmRows.length} en RBM.`, 'success');
+            }
+        }
+
+        function activateDashboard(sourceLabel, isFromGoogleSheet) {
+            document.getElementById('empty-state-panel').classList.add('hidden');
+            document.getElementById('dashboard-wrapper').classList.remove('hidden');
+
+            const badge = document.getElementById('status-badge');
+            if (isFromGoogleSheet) {
+                badge.textContent = 'Google Sheets • Conectado';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            } else {
+                badge.textContent = 'Excel Local Cargado';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+            }
+
+            document.getElementById('file-info-text').innerHTML =
+                `Origen: <strong class="font-semibold text-slate-800 dark:text-slate-200">${sourceLabel}</strong> • Hojas: <strong class="font-semibold text-blue-700 dark:text-blue-400">CM Zonas, CM Tiendas, RBM Tiendas, Campañas, CM</strong>`;
+            document.getElementById('btn-export-full-png').disabled = false;
+            document.getElementById('footer-file-name').textContent = sourceLabel;
+        }
+
+        /* =========================================================================
+           PESTAÑAS
+           ========================================================================= */
+        function switchTab(tabName) {
+            AppState.activeTab = tabName;
+            const cmiPanel = document.getElementById('tab-panel-cmi');
+            const rbmPanel = document.getElementById('tab-panel-rbm');
+            const cmiBtn = document.getElementById('tab-btn-cmi');
+            const rbmBtn = document.getElementById('tab-btn-rbm');
+
+            const activeClasses = 'bg-[#0b2545] text-white shadow-sm';
+            const inactiveClasses = 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+
+            if (tabName === 'rbm') {
+                cmiPanel.classList.add('hidden');
+                rbmPanel.classList.remove('hidden');
+                rbmBtn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold transition ${activeClasses}`;
+                cmiBtn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold transition ${inactiveClasses}`;
+                renderRBMTab();
+            } else {
+                rbmPanel.classList.add('hidden');
+                cmiPanel.classList.remove('hidden');
+                cmiBtn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold transition ${activeClasses}`;
+                rbmBtn.className = `tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-t-lg text-xs sm:text-sm font-bold transition ${inactiveClasses}`;
+            }
+        }
+
+        /* =========================================================================
+           FILTROS (CMI Y RBM)
+           ========================================================================= */
+        function populateFilters() {
+            const zonaSel = document.getElementById('filter-zona');
+            const sucSel = document.getElementById('filter-sucursal');
+            const clusterSel = document.getElementById('filter-cluster');
+            const rbmZonaSel = document.getElementById('rbm-filter-zona');
+            const rbmTipoSel = document.getElementById('rbm-filter-tipo');
+
+            const zonasCMI = [...new Set(AppState.tiendasRows.map(r => r.zona).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            zonaSel.innerHTML = '<option value="ALL">Todas las Zonas</option>' + zonasCMI.map(z => `<option value="${z}">${z}</option>`).join('');
+            zonaSel.value = zonasCMI.includes(AppState.filters.zona) ? AppState.filters.zona : 'ALL';
+            AppState.filters.zona = zonaSel.value;
+
+            const byZona = AppState.tiendasRows.filter(r => AppState.filters.zona === 'ALL' || r.zona === AppState.filters.zona);
+            const sucursales = [...new Set(byZona.map(r => r.nombre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            sucSel.innerHTML = '<option value="ALL">Todas las Sucursales</option>' + sucursales.map(s => `<option value="${s}">${s}</option>`).join('');
+            sucSel.value = sucursales.includes(AppState.filters.sucursal) ? AppState.filters.sucursal : 'ALL';
+            AppState.filters.sucursal = sucSel.value;
+
+            const clusters = [...new Set(byZona.map(r => r.cluster).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            clusterSel.innerHTML = '<option value="ALL">Todos los Clusters</option>' + clusters.map(c => `<option value="${c}">${c}</option>`).join('');
+            clusterSel.value = clusters.includes(AppState.filters.cluster) ? AppState.filters.cluster : 'ALL';
+            AppState.filters.cluster = clusterSel.value;
+
+            const zonasRBM = [...new Set(AppState.rbmRows.map(r => r.zona).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            rbmZonaSel.innerHTML = '<option value="ALL">Todas las Zonas</option>' + zonasRBM.map(z => `<option value="${z}">${z}</option>`).join('');
+            rbmZonaSel.value = zonasRBM.includes(AppState.rbmFilters.zona) ? AppState.rbmFilters.zona : 'ALL';
+            AppState.rbmFilters.zona = rbmZonaSel.value;
+
+            const tiposRBM = [...new Set(AppState.rbmRows.map(r => r.tipoSuc).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+            const tipoOpts = ['ALL', ...tiposRBM];
+            rbmTipoSel.innerHTML = tipoOpts.map(t => `<option value="${t}">${t === 'ALL' ? 'Todos' : t}</option>`).join('');
+            rbmTipoSel.value = tipoOpts.includes(AppState.rbmFilters.tipoSuc) ? AppState.rbmFilters.tipoSuc : 'ALL';
+            AppState.rbmFilters.tipoSuc = rbmTipoSel.value;
+        }
+
+        function resetAllFilters() {
+            AppState.filters = { zona: 'ALL', sucursal: 'ALL', cluster: 'ALL', sucSearch: '' };
+            AppState.selectedZonaRow = null;
+            AppState.selectedSucRow = null;
+            document.getElementById('suc-search-input').value = '';
+            populateFilters();
+            renderAll();
+        }
+
+        /* =========================================================================
+           RENDERIZADO CMI
+           ========================================================================= */
+        function renderAll() {
+            renderExecutiveHeader();
+            renderZonasTable();
+            renderSucursalesTable();
+            renderTramosReferenceTables();
+            renderRBMTab();
+        }
+
+        function renderExecutiveHeader() {
+            const { zona, sucursal, cluster } = AppState.filters;
+            const pool = AppState.tiendasRows.filter(r =>
+                (zona === 'ALL' || r.zona === zona) &&
+                (sucursal === 'ALL' || r.nombre === sucursal) &&
+                (cluster === 'ALL' || r.cluster === cluster)
+            );
+
+            document.getElementById('cmi-header-filter-info').textContent =
+                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} | Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} | Cluster: ${cluster === 'ALL' ? 'TODOS' : cluster}`;
+            document.getElementById('cmi-header-rows-count').textContent = `${pool.length} sucursales`;
+
+            const setBest = (nameId, valId, key) => {
+                if (pool.length === 0) {
+                    document.getElementById(nameId).textContent = '-';
+                    document.getElementById(valId).textContent = '0,00%';
+                    return;
+                }
+                const best = [...pool].sort((a, b) => b[key] - a[key])[0];
+                document.getElementById(nameId).textContent = best.nombre;
+                document.getElementById(valId).textContent = formatPct2(best[key]);
+            };
+
+            setBest('best-uso-name', 'best-uso-val', 'uso');
+            setBest('best-adq-name', 'best-adq-val', 'adquisicion');
+            setBest('best-col-name', 'best-col-val', 'colocaciones');
+            setBest('best-cob-name', 'best-cob-val', 'cobranza');
+            setBest('best-total-name', 'best-total-val', 'totalCump');
+        }
+
+        function sortIndicatorHtml(currentSort, key) {
+            if (currentSort.key !== key) return '<span class="text-blue-200/70 ml-0.5">↕</span>';
+            return currentSort.dir === 'desc'
+                ? '<span class="text-amber-300 ml-0.5">↓</span>'
+                : '<span class="text-amber-300 ml-0.5">↑</span>';
+        }
+
+        function sortRows(rows, sortState) {
+            const { key, dir } = sortState;
+            return [...rows].sort((a, b) => {
+                if (['nombre', 'zona', 'cluster', 'tipoSuc', 'tramoLabel'].includes(key)) {
+                    return dir === 'asc'
+                        ? String(a[key]).localeCompare(String(b[key]), 'es')
+                        : String(b[key]).localeCompare(String(a[key]), 'es');
+                }
+                return dir === 'asc' ? (a[key] - b[key]) : (b[key] - a[key]);
+            });
+        }
+
+        function renderZonasTable() {
+            const theadRow = document.getElementById('zonas-thead-row');
+            const tbody = document.getElementById('zonas-tbody');
+            const tfoot = document.getElementById('zonas-tfoot');
+
+            theadRow.innerHTML = `
+                <th data-zonas-sort="nombre" class="zonas-sortable text-center cursor-pointer hover:bg-[#133863]">
+                    Zona ${sortIndicatorHtml(AppState.zonasSort, 'nombre')}
+                </th>
+                ${METRIC_COLUMNS.map(col => `
+                    <th data-zonas-sort="${col.key}" class="zonas-sortable text-center cursor-pointer hover:bg-[#133863] ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-th' : ''}">
+                        ${col.label} ${sortIndicatorHtml(AppState.zonasSort, col.key)}
+                    </th>
+                `).join('')}
+            `;
+
+            const sorted = sortRows(AppState.zonasRows, AppState.zonasSort);
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${METRIC_COLUMNS.length + 1}" class="py-6 text-center text-slate-400">Sin datos en la hoja "CM Zonas".</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(r => {
+                const isSelected = AppState.selectedZonaRow === r.nombre;
+                return `
+                    <tr data-zona-name="${r.nombre.replace(/"/g, '&quot;')}" class="zona-row selectable-row ${isSelected ? 'row-selected' : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70'}">
+                        <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
+                        ${METRIC_COLUMNS.map(col => `
+                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])} ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td' : ''}">${formatPct2(r[col.key])}</td>
+                        `).join('')}
+                    </tr>
+                `;
+            }).join('');
+
+            const totalRow = AppState.zonasTotalRow;
+            if (!totalRow) {
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="text-center uppercase font-extrabold">${totalRow.nombre || 'TOTAL'}</td>
+                    ${METRIC_COLUMNS.map(col => `
+                        <td class="text-center tabular-nums ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td font-extrabold' : ''}">${formatPct2(totalRow[col.key])}</td>
+                    `).join('')}
+                </tr>
+            `;
+        }
+
+        function renderSucursalesTable() {
+            const theadRow = document.getElementById('suc-thead-row');
+            const tbody = document.getElementById('suc-tbody');
+            const { zona, cluster, sucSearch } = AppState.filters;
+            const searchNorm = normalizeText(sucSearch);
+
+            theadRow.innerHTML = `
+                <th data-suc-sort="nombre" class="suc-sortable text-center cursor-pointer hover:bg-[#133863]">
+                    Sucursal ${sortIndicatorHtml(AppState.sucSort, 'nombre')}
+                </th>
+                ${METRIC_COLUMNS.map(col => `
+                    <th data-suc-sort="${col.key}" class="suc-sortable text-center cursor-pointer hover:bg-[#133863] ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-th' : ''}">
+                        ${col.label} ${sortIndicatorHtml(AppState.sucSort, col.key)}
+                    </th>
+                `).join('')}
+            `;
+
+            const filtered = AppState.tiendasRows.filter(r =>
+                (zona === 'ALL' || r.zona === zona) &&
+                (cluster === 'ALL' || r.cluster === cluster) &&
+                (!searchNorm || normalizeText(r.nombre).includes(searchNorm))
+            );
+
+            const sorted = sortRows(filtered, AppState.sucSort);
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${METRIC_COLUMNS.length + 1}" class="py-6 text-center text-slate-400">No hay sucursales que coincidan con los filtros seleccionados.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(r => {
+                const isSelected = AppState.selectedSucRow === r.nombre;
+                return `
+                    <tr data-suc-name="${r.nombre.replace(/"/g, '&quot;')}" class="suc-row selectable-row ${isSelected ? 'row-selected' : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70'}">
+                        <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
+                        ${METRIC_COLUMNS.map(col => `
+                            <td class="text-center tabular-nums ${pctColorClass(r[col.key])} ${HIGHLIGHT_KEYS.has(col.key) ? 'col-highlight-td' : ''}">${formatPct2(r[col.key])}</td>
+                        `).join('')}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================================
+           RENDERIZADO RBM POR SUCURSAL + LECTURA EJECUTIVA
+           ========================================================================= */
+        function renderRBMTab() {
+            const { zona, tipoSuc, search, targetPct } = AppState.rbmFilters;
+            const searchNorm = normalizeText(search);
+
+            const filtered = AppState.rbmRows.filter(r =>
+                (zona === 'ALL' || r.zona === zona) &&
+                (tipoSuc === 'ALL' || r.tipoSuc === tipoSuc) &&
+                (!searchNorm || normalizeText(r.nombre).includes(searchNorm))
+            );
+
+            document.getElementById('rbm-header-filter-info').textContent =
+                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} • Tipo Suc: ${tipoSuc === 'ALL' ? 'TODOS' : tipoSuc} • Hojas: RBM Tiendas y Campañas`;
+            document.getElementById('rbm-campaigns-badge').textContent =
+                `Campañas: ${AppState.campanasRows.length} registros`;
+            document.getElementById('rbm-rows-count').textContent = `${filtered.length} sucursales`;
+
+            const setBestRBM = (nameId, valId, key) => {
+                if (!filtered.length) {
+                    document.getElementById(nameId).textContent = '-';
+                    document.getElementById(valId).textContent = '0,00%';
+                    return;
+                }
+                const best = [...filtered].sort((a, b) => b[key] - a[key])[0];
+                document.getElementById(nameId).textContent = best.nombre;
+                document.getElementById(valId).textContent = formatPct2(best[key]);
+            };
+
+            setBestRBM('rbm-best-total-name', 'rbm-best-total-val', 'total');
+            setBestRBM('rbm-best-uso-name', 'rbm-best-uso-val', 'uso');
+            setBestRBM('rbm-best-adq-name', 'rbm-best-adq-val', 'adquisicion');
+            setBestRBM('rbm-best-col-name', 'rbm-best-col-val', 'colocaciones');
+            setBestRBM('rbm-best-cob-name', 'rbm-best-cob-val', 'cobranza');
+
+            const theadRow = document.getElementById('rbm-thead-row');
+            theadRow.innerHTML = `
+                <th data-rbm-sort="nombre" class="rbm-sortable text-center cursor-pointer hover:bg-[#133863]">
+                    Sucursal ${sortIndicatorHtml(AppState.rbmSort, 'nombre')}
+                </th>
+                ${RBM_COLUMNS.map(col => `
+                    <th data-rbm-sort="${col.key}" class="rbm-sortable text-center cursor-pointer hover:bg-[#133863] ${col.key === 'total' ? 'col-highlight-th' : ''}">
+                        ${col.label} ${sortIndicatorHtml(AppState.rbmSort, col.key)}
+                    </th>
+                `).join('')}
+            `;
+
+            const sorted = sortRows(filtered, AppState.rbmSort);
+            const tbody = document.getElementById('rbm-tbody');
+            if (!sorted.length) {
+                tbody.innerHTML = `<tr><td colspan="${RBM_COLUMNS.length + 1}" class="py-6 text-center text-slate-400">Sin datos en "RBM Tiendas" para el filtro seleccionado.</td></tr>`;
+            } else {
+                tbody.innerHTML = sorted.map(r => {
+                    const tipoBadgeClass = r.tipoSuc === 'INTEGRADA'
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
+                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+
+                    const tramoClass = r.colocOk
+                        ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                        : 'text-rose-600 dark:text-rose-400 font-semibold';
+
+                    return `
+                        <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70">
+                            <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
+                            <td class="text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${tipoBadgeClass}">${r.tipoSuc}</span>
+                            </td>
+                            <td class="text-center tabular-nums ${pctColorClass(r.uso)}">${formatPct2(r.uso)}</td>
+                            <td class="text-center tabular-nums ${pctColorClass(r.adquisicion)}">${formatPct2(r.adquisicion)}</td>
+                            <td class="text-center tabular-nums ${pctColorClass(r.colocaciones)}">${formatPct2(r.colocaciones)}</td>
+                            <td class="text-center tabular-nums ${pctColorClass(r.cobranza)}">${formatPct2(r.cobranza)}</td>
+                            <td class="text-center tabular-nums col-highlight-td font-extrabold ${pctColorClass(r.total)}">${formatPct2(r.total)}</td>
+                            <td class="text-center ${tramoClass}">${r.tramoLabel}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderLecturaEjecutiva(filtered, Number(targetPct) || 100);
+        }
+
+        function renderLecturaEjecutiva(rbmFiltered, targetPct) {
+            const container = document.getElementById('lectura-ejecutiva-content');
+            document.getElementById('lectura-meta-badge').textContent = `Meta: ${formatPct2(targetPct)}`;
+
+            const cmiByName = {};
+            for (const t of AppState.tiendasRows) {
+                cmiByName[normalizeText(t.nombre)] = t;
+            }
+
+            const targets = rbmFiltered.length > 0 ? rbmFiltered : AppState.tiendasRows;
+            if (!targets.length) {
+                container.innerHTML = `<div class="col-span-full text-slate-400 py-3">Sin datos disponibles para generar la Lectura Ejecutiva.</div>`;
+                return;
+            }
+
+            const cards = targets.slice(0, 12).map(suc => {
+                const key = normalizeText(suc.nombre);
+                const cmi = cmiByName[key] || {
+                    uso: suc.uso,
+                    tr: suc.adquisicion,
+                    cc: suc.adquisicion,
+                    adquisicion: suc.adquisicion,
+                    sav: suc.colocaciones,
+                    av: suc.colocaciones,
+                    consumo: suc.colocaciones,
+                    colocaciones: suc.colocaciones,
+                    reneCar: suc.cobranza,
+                    reneBanco: suc.cobranza,
+                    cobranza: suc.cobranza
+                };
+                const efectPago = AppState.efectPagoBySucursal[key] ?? cmi.cobranza;
+
+                const pickLowest = (pairs) => {
+                    const gaps = pairs.map(([label, val]) => ({
+                        label,
+                        val,
+                        gap: Math.max(0, targetPct - Number(val || 0))
+                    }));
+                    const minVal = Math.min(...gaps.map(g => g.val));
+                    const lowest = gaps.filter(g => g.val <= minVal + 0.001);
+                    return lowest.map(g => `${g.label} (${formatPct2(g.gap)})`).join(' y ');
+                };
+
+                const adqMsg = pickLowest([['%TR', cmi.tr], ['%CC', cmi.cc]]);
+                const colMsg = pickLowest([['%SAV', cmi.sav], ['%AV', cmi.av], ['%Consumo', cmi.consumo]]);
+                const cobMsg = pickLowest([['Efect de Pago', efectPago], ['%RENE CAR', cmi.reneCar], ['%RENE Banco', cmi.reneBanco]]);
+
+                const reglaCol = suc.colocaciones >= 80 ? 'Colocaciones ≥ 80% OK' : 'Bloqueado: Colocaciones < 80%';
+                const vincTxt = suc.captacion === null
+                    ? 'Vinculación: sin dato de captación'
+                    : (suc.captacion >= 90 ? 'Vinculación OK (≥90%)' : 'Vinculación no paga (<90%)');
+
+                return `
+                    <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="font-extrabold text-[#0b2545] dark:text-blue-300">${suc.nombre}:</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0b2545] dark:bg-blue-950 dark:text-blue-200">${suc.tipoSuc}</span>
+                        </div>
+                        <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-200 list-disc pl-4">
+                            <li>Para mejorar en Adquisición, necesita subir <strong>${adqMsg}</strong></li>
+                            <li>Para mejorar en Colocaciones, necesita subir <strong>${colMsg}</strong></li>
+                            <li>Para mejorar en Cobranza, necesita subir <strong>${cobMsg}</strong></li>
+                        </ul>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                            ${reglaCol} • ${vincTxt}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = cards.join('');
+        }
+
+        function renderTramosReferenceTables() {
+            const buildRows = (rows) => rows.map(r => `
+                <tr>
+                    <td class="font-semibold">${r.label}</td>
+                    <td>${r.vals[0]}</td>
+                    <td>${r.vals[1]}</td>
+                    <td>${r.vals[2]}</td>
+                    <td>${r.vals[3]}</td>
+                    <td class="font-bold">${r.vals[4]}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('tramos-integrada-tbody').innerHTML = buildRows(TRAMOS_INTEGRADA);
+            document.getElementById('tramos-normal-tbody').innerHTML = buildRows(TRAMOS_NORMAL);
+        }
+
+        /* =========================================================================
+           SINCRONIZACIÓN Y CARGA DE ARCHIVOS
+           ========================================================================= */
+        function setSyncButtonsLoading(loading) {
+            const btnGs = document.getElementById('btn-sync-gsheet');
+            const iconGs = document.getElementById('icon-sync-gs');
+            const textGs = document.getElementById('sync-gs-text');
+            const btnHero = document.getElementById('btn-hero-connect-gs');
+            const btnRefresh = document.getElementById('btn-refresh-report');
+            const iconRefresh = document.getElementById('icon-refresh-report');
+
+            if (btnGs) btnGs.disabled = loading;
+            if (btnHero) btnHero.disabled = loading;
+            if (btnRefresh) btnRefresh.disabled = loading;
+
+            if (loading) {
+                if (iconGs) iconGs.classList.add('animate-spin');
+                if (iconRefresh) iconRefresh.classList.add('animate-spin');
+                if (textGs) textGs.textContent = 'Sincronizando...';
+            } else {
+                if (iconGs) iconGs.classList.remove('animate-spin');
+                if (iconRefresh) iconRefresh.classList.remove('animate-spin');
+                if (textGs) textGs.textContent = AppState.hasAnyData ? 'Google Sheet Conectado' : 'Sincronizar Google Sheet';
+            }
+        }
+
+        async function syncFromGoogleSheet({ silentToast = false } = {}) {
+            if (GoogleSheetConfig.isSyncing) return false;
+            GoogleSheetConfig.isSyncing = true;
+            setSyncButtonsLoading(true);
+
+            const errorBox = document.getElementById('upload-error-box');
+            const errorText = document.getElementById('upload-error-text');
+
+            try {
+                const wb = await downloadWorkbookFromGoogleSheet();
+                const stamp = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                GoogleSheetConfig.lastSourceMode = 'gsheet';
+                processWorkbook(wb, `Google Sheets (${stamp})`, true);
+
+                const mins = Number(GoogleSheetConfig.autoRefreshMinutes);
+                document.getElementById('cmi-header-sync-text').textContent = mins > 0
+                    ? `Google Sheets Live (${stamp} • cada ${mins}m)`
+                    : `Google Sheets (${stamp})`;
+
+                if (!silentToast) notifyUser(`Sincronizado con Google Sheets (${stamp}).`, 'success');
+                return true;
+            } catch (err) {
+                const msg = err?.message || 'No se pudo conectar con Google Sheets.';
+                if (errorBox && errorText && !AppState.hasAnyData) {
+                    errorText.textContent = `Error Google Sheets: ${msg}`;
+                    errorBox.classList.remove('hidden');
+                }
+                const badge = document.getElementById('status-badge');
+                if (badge && !AppState.hasAnyData) {
+                    badge.textContent = 'Google Sheets • Requiere permiso de lectura';
+                    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+                }
+                if (!silentToast) notifyUser(`Error Google Sheets: ${msg}`, 'error');
+                return false;
+            } finally {
+                GoogleSheetConfig.isSyncing = false;
+                setSyncButtonsLoading(false);
+            }
+        }
+
+        function startAutoRefreshTimer() {
+            if (GoogleSheetConfig.timerId) {
+                clearInterval(GoogleSheetConfig.timerId);
+                GoogleSheetConfig.timerId = null;
+            }
+            const minutes = Number(GoogleSheetConfig.autoRefreshMinutes);
+            if (!minutes || minutes <= 0) return;
+
+            GoogleSheetConfig.timerId = setInterval(async () => {
+                if (document.hidden || GoogleSheetConfig.lastSourceMode !== 'gsheet') return;
+                await syncFromGoogleSheet({ silentToast: true });
+            }, minutes * 60 * 1000);
+        }
+
+        function processExcelArrayBuffer(arrayBuffer, sourceLabel, isCsv = false) {
+            try {
+                const wb = isCsv
+                    ? XLSX.read(new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer)), { type: 'string' })
+                    : XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+                processWorkbook(wb, sourceLabel, false);
+            } catch (err) {
+                notifyUser(`Error al procesar el archivo: ${err.message || 'formato no válido'}.`, 'error');
+            }
+        }
+
+        function processExcelFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                GoogleSheetConfig.lastSourceMode = 'local';
+                AppState.lastLocalBuffer = evt.target.result;
+                AppState.lastLocalFileName = file.name;
+                processExcelArrayBuffer(evt.target.result, file.name, file.name.toLowerCase().endsWith('.csv'));
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        /* =========================================================================
+           EXPORTACIÓN A PNG
+           ========================================================================= */
+        async function exportSectionAsPNG(elementId, filePrefix) {
+            const target = document.getElementById(elementId);
+            if (!target) return;
+            notifyUser('Generando imagen PNG de alta resolución...', 'info');
+            try {
+                const isDark = document.documentElement.classList.contains('dark');
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: isDark ? '#020617' : '#f4f6f9',
+                    logging: false
+                });
+                const link = document.createElement('a');
+                link.download = `${filePrefix}_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+                notifyUser('Imagen PNG descargada correctamente.', 'success');
+            } catch (err) {
+                notifyUser('No se pudo exportar la imagen PNG.', 'error');
+            }
+        }
+
+        /* =========================================================================
+           INICIALIZACIÓN Y EVENTOS DOM
+           ========================================================================= */
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+            });
+
+            document.getElementById('tab-btn-cmi').addEventListener('click', () => switchTab('cmi'));
+            document.getElementById('tab-btn-rbm').addEventListener('click', () => switchTab('rbm'));
+
+            document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
+            document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
+            document.getElementById('btn-refresh-report').addEventListener('click', async () => {
+                if (GoogleSheetConfig.lastSourceMode === 'gsheet' || !AppState.lastLocalBuffer) {
+                    await syncFromGoogleSheet({ silentToast: false });
+                } else {
+                    processExcelArrayBuffer(AppState.lastLocalBuffer, AppState.lastLocalFileName, AppState.lastLocalFileName.toLowerCase().endsWith('.csv'));
+                }
+            });
+
+            document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
+                GoogleSheetConfig.autoRefreshMinutes = Number(e.target.value);
+                startAutoRefreshTimer();
+                notifyUser(GoogleSheetConfig.autoRefreshMinutes > 0 ? `Actualización automática cada ${GoogleSheetConfig.autoRefreshMinutes} min.` : 'Actualización automática pausada.', 'info');
+            });
+
+            const fileInput = document.getElementById('excel-file-input');
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    processExcelFile(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            // Filtros CMI
+            document.getElementById('filter-zona').addEventListener('change', (e) => {
+                AppState.filters.zona = e.target.value;
+                populateFilters();
+                renderAll();
+            });
+            document.getElementById('filter-sucursal').addEventListener('change', (e) => {
+                AppState.filters.sucursal = e.target.value;
+                renderExecutiveHeader();
+            });
+            document.getElementById('filter-cluster').addEventListener('change', (e) => {
+                AppState.filters.cluster = e.target.value;
+                renderExecutiveHeader();
+                renderSucursalesTable();
+            });
+            document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
+
+            document.getElementById('suc-search-input').addEventListener('input', (e) => {
+                AppState.filters.sucSearch = e.target.value;
+                renderSucursalesTable();
+            });
+
+            // Filtros RBM
+            document.getElementById('rbm-filter-zona').addEventListener('change', (e) => {
+                AppState.rbmFilters.zona = e.target.value;
+                renderRBMTab();
+            });
+            document.getElementById('rbm-filter-tipo').addEventListener('change', (e) => {
+                AppState.rbmFilters.tipoSuc = e.target.value;
+                renderRBMTab();
+            });
+            document.getElementById('rbm-search-input').addEventListener('input', (e) => {
+                AppState.rbmFilters.search = e.target.value;
+                renderRBMTab();
+            });
+            document.getElementById('rbm-target-select').addEventListener('change', (e) => {
+                AppState.rbmFilters.targetPct = Number(e.target.value) || 100;
+                renderRBMTab();
+            });
+            document.getElementById('btn-rbm-reset').addEventListener('click', () => {
+                AppState.rbmFilters = { zona: 'ALL', tipoSuc: 'ALL', search: '', targetPct: 100 };
+                document.getElementById('rbm-filter-zona').value = 'ALL';
+                document.getElementById('rbm-filter-tipo').value = 'ALL';
+                document.getElementById('rbm-search-input').value = '';
+                document.getElementById('rbm-target-select').value = '100';
+                renderRBMTab();
+            });
+
+            // Ordenamiento Tabla Zonas
+            document.getElementById('zonas-thead-row').addEventListener('click', (e) => {
+                const th = e.target.closest('.zonas-sortable');
+                if (!th) return;
+                const key = th.getAttribute('data-zonas-sort');
+                if (AppState.zonasSort.key === key) {
+                    AppState.zonasSort.dir = AppState.zonasSort.dir === 'desc' ? 'asc' : 'desc';
+                } else {
+                    AppState.zonasSort.key = key;
+                    AppState.zonasSort.dir = key === 'nombre' ? 'asc' : 'desc';
+                }
+                renderZonasTable();
+            });
+
+            // Ordenamiento Tabla Sucursales
+            document.getElementById('suc-thead-row').addEventListener('click', (e) => {
+                const th = e.target.closest('.suc-sortable');
+                if (!th) return;
+                const key = th.getAttribute('data-suc-sort');
+                if (AppState.sucSort.key === key) {
+                    AppState.sucSort.dir = AppState.sucSort.dir === 'desc' ? 'asc' : 'desc';
+                } else {
+                    AppState.sucSort.key = key;
+                    AppState.sucSort.dir = key === 'nombre' ? 'asc' : 'desc';
+                }
+                renderSucursalesTable();
+            });
+
+            // Ordenamiento Tabla RBM Sucursales
+            document.getElementById('rbm-thead-row').addEventListener('click', (e) => {
+                const th = e.target.closest('.rbm-sortable');
+                if (!th) return;
+                const key = th.getAttribute('data-rbm-sort');
+                if (AppState.rbmSort.key === key) {
+                    AppState.rbmSort.dir = AppState.rbmSort.dir === 'desc' ? 'asc' : 'desc';
+                } else {
+                    AppState.rbmSort.key = key;
+                    AppState.rbmSort.dir = ['nombre', 'tipoSuc', 'tramoLabel'].includes(key) ? 'asc' : 'desc';
+                }
+                renderRBMTab();
+            });
+
+            // Selección visual de filas
+            document.getElementById('zonas-tbody').addEventListener('click', (e) => {
+                const row = e.target.closest('.zona-row');
+                if (!row) return;
+                const name = row.getAttribute('data-zona-name');
+                AppState.selectedZonaRow = AppState.selectedZonaRow === name ? null : name;
+                renderZonasTable();
+            });
+            document.getElementById('suc-tbody').addEventListener('click', (e) => {
+                const row = e.target.closest('.suc-row');
+                if (!row) return;
+                const name = row.getAttribute('data-suc-name');
+                AppState.selectedSucRow = AppState.selectedSucRow === name ? null : name;
+                renderSucursalesTable();
+            });
+
+            // Exportar PNG
+            document.getElementById('btn-export-full-png').addEventListener('click', () => {
+                const targetId = AppState.activeTab === 'rbm' ? 'tab-panel-rbm' : 'tab-panel-cmi';
+                const prefix = AppState.activeTab === 'rbm' ? 'RBM_por_Sucursal' : 'Cuadro_de_Mando_Integral';
+                exportSectionAsPNG(targetId, prefix);
+            });
+            document.getElementById('btn-export-zonas-png').addEventListener('click', () => exportSectionAsPNG('section-cm-zonas', 'Cuadro_Mando_Zonas'));
+            document.getElementById('btn-export-suc-png').addEventListener('click', () => exportSectionAsPNG('section-cm-sucursales', 'Cuadro_Mando_Sucursales'));
+            document.getElementById('btn-export-rbm-png').addEventListener('click', () => exportSectionAsPNG('section-rbm-sucursales', 'RBM_Sucursales'));
+
+            renderTramosReferenceTables();
+            startAutoRefreshTimer();
+            await syncFromGoogleSheet({ silentToast: true });
+        });
+    </script>
 </body>
 </html>
