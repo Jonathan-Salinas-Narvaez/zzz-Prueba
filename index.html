@@ -694,6 +694,29 @@
             { key: 'total',        label: 'Total',        aliases: ['total', '% total', 'total cump', '% total cump', 'rbm'] }
         ];
 
+        const NORMAL_BRANCH_NAMES = new Set([
+            'costanera center',
+            'plaza vespucio',
+            'marina arauco',
+            'talca',
+            'puente',
+            'plaza oeste',
+            'plaza tobalaba',
+            'arauco maipu',
+            'san fernando',
+            'portal temuco',
+            'huechuraba',
+            'san bernardo',
+            'concepcion 2',
+            'crillon',
+            'florida center',
+            'plaza egana',
+            'mall alameda',
+            'copiapo',
+            'puerto montt',
+            'parque arauco'
+        ]);
+
         const TRAMOS_INTEGRADA = [
             { min: 0,   max: 94.99, label: '0,00% - 94,90%', vals: ['0,000', '0,000', '0,000', '0,000', '0,000'] },
             { min: 95,  max: 99.99, label: '95,00% - 99,90%', vals: ['0,130', '0,013', '0,039', '0,052', '0,026'] },
@@ -734,6 +757,7 @@
 
             selectedZonaRow: null,
             selectedSucRow: null,
+            selectedRbmRow: null,
 
             filters: {
                 zona: 'ALL',
@@ -767,11 +791,18 @@
                 .replace(/\s+/g, ' ');
         }
 
-        function normalizeTipoSuc(val) {
+        function normalizeTipoSuc(val, branchName = '') {
+            if (NORMAL_BRANCH_NAMES.has(normalizeText(branchName))) {
+                return 'NORMAL';
+            }
             const norm = normalizeText(val);
             if (norm.includes('integr')) return 'INTEGRADA';
             if (norm.includes('norm')) return 'NORMAL';
             return norm ? norm.toUpperCase() : 'NORMAL';
+        }
+
+        function isNormalBranch(tipoSuc, branchName = '') {
+            return normalizeTipoSuc(tipoSuc, branchName) === 'NORMAL';
         }
 
         function clampRBMVar(val) {
@@ -1120,7 +1151,7 @@
 
                 const rawZona = idxZona !== -1 ? String(row[idxZona] ?? '').trim() : '';
                 const zona = (rawZona || zonaBySuc[normSuc] || 'SIN ZONA').toUpperCase();
-                const tipoSuc = idxTipoSuc !== -1 ? normalizeTipoSuc(row[idxTipoSuc]) : 'NORMAL';
+                const tipoSuc = normalizeTipoSuc(idxTipoSuc !== -1 ? row[idxTipoSuc] : 'NORMAL', rawSuc);
                 const captacion = idxCaptacion !== -1 ? parsePctCell(row[idxCaptacion]) : null;
 
                 const uso = colIdxs.uso !== -1 ? parsePctCell(row[colIdxs.uso]) : 0;
@@ -1205,11 +1236,12 @@
             const rbmRows = rbmSheetKey
                 ? parseRBMTiendasSheet(workbook.Sheets[rbmSheetKey], tiendasRows)
                 : tiendasRows.map(t => {
-                    const tramoInfo = resolveTramoRBM(t.totalCump, 'NORMAL', t.colocaciones, null);
+                    const tipoSuc = normalizeTipoSuc('NORMAL', t.nombre);
+                    const tramoInfo = resolveTramoRBM(t.totalCump, tipoSuc, t.colocaciones, null);
                     return {
                         nombre: t.nombre,
                         zona: t.zona,
-                        tipoSuc: 'NORMAL',
+                        tipoSuc,
                         uso: t.uso,
                         adquisicion: t.adquisicion,
                         colocaciones: t.colocaciones,
@@ -1343,6 +1375,7 @@
             rbmSucSel.innerHTML = '<option value="ALL">Todas las Sucursales</option>' + sucursalesRBM.map(s => `<option value="${s}">${s}</option>`).join('');
             rbmSucSel.value = sucursalesRBM.includes(AppState.rbmFilters.sucursal) ? AppState.rbmFilters.sucursal : 'ALL';
             AppState.rbmFilters.sucursal = rbmSucSel.value;
+            AppState.selectedRbmRow = AppState.rbmFilters.sucursal === 'ALL' ? null : AppState.rbmFilters.sucursal;
         }
 
         function resetAllFilters() {
@@ -1561,12 +1594,13 @@
                 tbody.innerHTML = `<tr><td colspan="${RBM_COLUMNS.length + 1}" class="py-6 text-center text-slate-400">Sin datos en "RBM Tiendas" para el filtro seleccionado.</td></tr>`;
             } else {
                 tbody.innerHTML = sorted.map(r => {
+                    const isSelected = AppState.selectedRbmRow === r.nombre || sucursal === r.nombre;
                     const tipoBadgeClass = r.tipoSuc === 'INTEGRADA'
                         ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
                         : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
 
                     return `
-                        <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70">
+                        <tr data-rbm-name="${r.nombre.replace(/"/g, '&quot;')}" class="rbm-row selectable-row ${isSelected ? 'row-selected' : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70'}">
                             <td class="text-center font-bold text-slate-900 dark:text-white">${r.nombre}</td>
                             <td class="text-center">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${tipoBadgeClass}">${r.tipoSuc}</span>
@@ -1587,6 +1621,13 @@
             renderLecturaEjecutiva(lecturaFiltered, Number(targetPct) || 100);
         }
 
+        function formatGapList(pairs, targetPct) {
+            return pairs.map(([label, val]) => {
+                const gap = Math.max(0, targetPct - Number(val || 0));
+                return `<strong>${formatPct2(gap)}</strong> en ${label}`;
+            }).join(' y ');
+        }
+
         function renderLecturaEjecutiva(rbmFiltered, targetPct) {
             const container = document.getElementById('lectura-ejecutiva-content');
             document.getElementById('lectura-meta-badge').textContent = `Meta: ${formatPct2(targetPct)}`;
@@ -1604,6 +1645,9 @@
 
             const cards = targets.slice(0, 12).map(suc => {
                 const key = normalizeText(suc.nombre);
+                const tipoSucNorm = normalizeTipoSuc(suc.tipoSuc, suc.nombre);
+                const esNormal = isNormalBranch(tipoSucNorm, suc.nombre);
+
                 const cmi = cmiByName[key] || {
                     uso: suc.uso,
                     tr: suc.adquisicion,
@@ -1619,20 +1663,22 @@
                 };
                 const efectPago = AppState.efectPagoBySucursal[key] ?? cmi.cobranza;
 
-                const pickLowest = (pairs) => {
-                    const gaps = pairs.map(([label, val]) => ({
-                        label,
-                        val,
-                        gap: Math.max(0, targetPct - Number(val || 0))
-                    }));
-                    const minVal = Math.min(...gaps.map(g => g.val));
-                    const lowest = gaps.filter(g => g.val <= minVal + 0.001);
-                    return lowest.map(g => `${g.label} (${formatPct2(g.gap)})`).join(' y ');
-                };
+                const adqPairs = [
+                    ['%TR', cmi.tr],
+                    ['%CC', cmi.cc]
+                ];
 
-                const adqMsg = pickLowest([['%TR', cmi.tr], ['%CC', cmi.cc]]);
-                const colMsg = pickLowest([['%SAV', cmi.sav], ['%AV', cmi.av], ['%Consumo', cmi.consumo]]);
-                const cobMsg = pickLowest([['Efect de Pago', efectPago], ['%RENE CAR', cmi.reneCar], ['%RENE Banco', cmi.reneBanco]]);
+                const colPairs = esNormal
+                    ? [['%AV', cmi.av], ['%SAV', cmi.sav]]
+                    : [['%AV', cmi.av], ['%SAV', cmi.sav], ['%Consumo', cmi.consumo]];
+
+                const cobPairs = esNormal
+                    ? [['Efect de Pago', efectPago], ['% RENE CAR', cmi.reneCar]]
+                    : [['Efect de Pago', efectPago], ['% RENE CAR', cmi.reneCar], ['% RENE Banco', cmi.reneBanco]];
+
+                const adqMsg = formatGapList(adqPairs, targetPct);
+                const colMsg = formatGapList(colPairs, targetPct);
+                const cobMsg = formatGapList(cobPairs, targetPct);
 
                 const reglaCol = suc.colocaciones >= 80 ? 'Colocaciones ≥ 80% OK' : 'Bloqueado: Colocaciones < 80%';
                 const vincTxt = suc.captacion === null
@@ -1643,12 +1689,12 @@
                     <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="font-extrabold text-[#0b2545] dark:text-blue-300">${suc.nombre}:</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0b2545] dark:bg-blue-950 dark:text-blue-200">${suc.tipoSuc}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0b2545] dark:bg-blue-950 dark:text-blue-200">${tipoSucNorm}</span>
                         </div>
                         <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-200 list-disc pl-4">
-                            <li>Para mejorar en Adquisición, necesita subir <strong>${adqMsg}</strong></li>
-                            <li>Para mejorar en Colocaciones, necesita subir <strong>${colMsg}</strong></li>
-                            <li>Para mejorar en Cobranza, necesita subir <strong>${cobMsg}</strong></li>
+                            <li>Para mejorar en Adquisición, necesita subir ${adqMsg}</li>
+                            <li>Para mejorar en Colocaciones, necesita subir ${colMsg}</li>
+                            <li>Para mejorar en Cobranza, necesita subir ${cobMsg}</li>
                         </ul>
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
                             ${reglaCol} • ${vincTxt}
@@ -1875,6 +1921,7 @@
             });
             document.getElementById('rbm-filter-sucursal').addEventListener('change', (e) => {
                 AppState.rbmFilters.sucursal = e.target.value;
+                AppState.selectedRbmRow = e.target.value === 'ALL' ? null : e.target.value;
                 renderRBMTab();
             });
             document.getElementById('rbm-search-input').addEventListener('input', (e) => {
@@ -1887,6 +1934,7 @@
             });
             document.getElementById('btn-rbm-reset').addEventListener('click', () => {
                 AppState.rbmFilters = { zona: 'ALL', tipoSuc: 'ALL', sucursal: 'ALL', search: '', targetPct: 100 };
+                AppState.selectedRbmRow = null;
                 document.getElementById('rbm-filter-zona').value = 'ALL';
                 document.getElementById('rbm-filter-tipo').value = 'ALL';
                 document.getElementById('rbm-filter-sucursal').value = 'ALL';
@@ -1952,6 +2000,23 @@
                 const name = row.getAttribute('data-suc-name');
                 AppState.selectedSucRow = AppState.selectedSucRow === name ? null : name;
                 renderSucursalesTable();
+            });
+            document.getElementById('rbm-tbody').addEventListener('click', (e) => {
+                const row = e.target.closest('.rbm-row');
+                if (!row) return;
+                const name = row.getAttribute('data-rbm-name');
+                if (AppState.selectedRbmRow === name || AppState.rbmFilters.sucursal === name) {
+                    AppState.selectedRbmRow = null;
+                    AppState.rbmFilters.sucursal = 'ALL';
+                } else {
+                    AppState.selectedRbmRow = name;
+                    AppState.rbmFilters.sucursal = name;
+                }
+                const sucSel = document.getElementById('rbm-filter-sucursal');
+                if (sucSel && [...sucSel.options].some(o => o.value === AppState.rbmFilters.sucursal)) {
+                    sucSel.value = AppState.rbmFilters.sucursal;
+                }
+                renderRBMTab();
             });
 
             // Exportar PNG
