@@ -65,6 +65,18 @@
             font-size: 0.72rem;
             white-space: nowrap;
         }
+        .pesos-table {
+            table-layout: fixed;
+            width: 100%;
+        }
+        .pesos-table th, .pesos-table td {
+            padding: 0.32rem 0.2rem;
+            font-size: 0.62rem;
+            line-height: 1.1;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
         .col-highlight-th {
             background-color: #173f73 !important;
             box-shadow: inset 0 -3px 0 #34d399;
@@ -607,66 +619,64 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
                     <!-- COLUMNA IZQUIERDA: INTEGRADA (PESOS + TRAMOS) -->
-                    <div class="space-y-3">
-                        <!-- Pesos Integrada -->
-                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                    <div class="grid grid-rows-[1fr_auto] gap-3 h-full min-w-0">
+                        <!-- Pesos Integrada (sin scroll horizontal) -->
+                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm flex flex-col">
                             <div class="bg-[#0b2545] text-white px-3 py-1.5 text-[11px] font-bold text-center">
                                 Pesos por Variables — Integrada
                             </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-center border-collapse compact-table text-xs">
-                                    <thead>
-                                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <th class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">USO TR</th>
-                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
-                                            <th colspan="3" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
-                                            <th colspan="4" class="py-1.5 font-extrabold">Gestión Cobranzas</th>
-                                        </tr>
-                                        <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">10%</td>
-                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">30%</td>
-                                            <td colspan="3" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">40%</td>
-                                            <td colspan="4" class="py-1 font-extrabold text-[#0b2545] dark:text-blue-300">20%</td>
-                                        </tr>
-                                        <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <th class="py-1 border-r border-slate-500">% Uso</th>
-                                            <th class="py-1 border-r border-slate-500">Captación TAM</th>
-                                            <th class="py-1 border-r border-slate-500">Captación CC</th>
-                                            <th class="py-1 border-r border-slate-500">AV</th>
-                                            <th class="py-1 border-r border-slate-500">SAV</th>
-                                            <th class="py-1 border-r border-slate-500">Consumo</th>
-                                            <th colspan="2" class="py-1 border-r border-slate-500">CAR</th>
-                                            <th colspan="2" class="py-1">Banco</th>
-                                        </tr>
-                                        <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
-                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">70%</td>
-                                            <td colspan="2" class="py-1 font-bold text-amber-600 dark:text-amber-400">30%</td>
-                                        </tr>
-                                        <tr class="bg-slate-50 dark:bg-slate-900 text-[10px] text-slate-600 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
-                                            <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Efect de Pago</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene CAR</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene Bco</td>
-                                            <td class="py-1 font-semibold">Recovery</td>
-                                        </tr>
-                                        <tr class="bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
-                                            <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">35%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">65%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">90%</td>
-                                            <td class="py-1 text-indigo-600 dark:text-indigo-400">10%</td>
-                                        </tr>
-                                    </thead>
-                                </table>
-                            </div>
+                            <table class="pesos-table text-center border-collapse flex-1">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <th class="border-r border-slate-300 dark:border-slate-700 font-extrabold">USO<br>TR</th>
+                                        <th colspan="2" class="border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
+                                        <th colspan="3" class="border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
+                                        <th colspan="4" class="font-extrabold">Gestión Cobranzas</th>
+                                    </tr>
+                                    <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">10%</td>
+                                        <td colspan="2" class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">30%</td>
+                                        <td colspan="3" class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">40%</td>
+                                        <td colspan="4" class="font-extrabold text-[#0b2545] dark:text-blue-300">20%</td>
+                                    </tr>
+                                    <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <th class="border-r border-slate-500">% Uso</th>
+                                        <th class="border-r border-slate-500">Capt.<br>TAM</th>
+                                        <th class="border-r border-slate-500">Capt.<br>CC</th>
+                                        <th class="border-r border-slate-500">AV</th>
+                                        <th class="border-r border-slate-500">SAV</th>
+                                        <th class="border-r border-slate-500">Cons.</th>
+                                        <th colspan="2" class="border-r border-slate-500">CAR</th>
+                                        <th colspan="2">Banco</th>
+                                    </tr>
+                                    <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
+                                        <td colspan="2" class="border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">70%</td>
+                                        <td colspan="2" class="font-bold text-amber-600 dark:text-amber-400">30%</td>
+                                    </tr>
+                                    <tr class="bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
+                                        <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-semibold">Efect.<br>Pago</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-semibold">Rene<br>CAR</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-semibold">Rene<br>Bco</td>
+                                        <td class="font-semibold">Recov.<br>&nbsp;</td>
+                                    </tr>
+                                    <tr class="bg-white dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200">
+                                        <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">35%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">65%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">90%</td>
+                                        <td class="text-indigo-600 dark:text-indigo-400">10%</td>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
 
                         <!-- Tabla Tramos Integrada -->
@@ -693,48 +703,52 @@
                     </div>
 
                     <!-- COLUMNA DERECHA: NORMAL (PESOS + TRAMOS) -->
-                    <div class="space-y-3">
+                    <div class="grid grid-rows-[1fr_auto] gap-3 h-full min-w-0">
                         <!-- Pesos Normal -->
-                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm flex flex-col">
                             <div class="bg-[#163661] text-white px-3 py-1.5 text-[11px] font-bold text-center">
                                 Pesos por Variables — Normal
                             </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-center border-collapse compact-table text-xs">
-                                    <thead>
-                                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <th class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">USO TR</th>
-                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
-                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
-                                            <th colspan="2" class="py-1.5 font-extrabold">Gestión Cobranzas</th>
-                                        </tr>
-                                        <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">10%</td>
-                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">30%</td>
-                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">40%</td>
-                                            <td colspan="2" class="py-1 font-extrabold text-[#163661] dark:text-blue-300">20%</td>
-                                        </tr>
-                                        <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
-                                            <th class="py-1 border-r border-slate-500">% Uso</th>
-                                            <th class="py-1 border-r border-slate-500">Captación TAM</th>
-                                            <th class="py-1 border-r border-slate-500">Captación CC</th>
-                                            <th class="py-1 border-r border-slate-500">AV</th>
-                                            <th class="py-1 border-r border-slate-500">SAV</th>
-                                            <th class="py-1 border-r border-slate-500">Efect de Pago</th>
-                                            <th class="py-1">Rene CAR</th>
-                                        </tr>
-                                        <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
-                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">35%</td>
-                                            <td class="py-1 font-bold text-amber-600 dark:text-amber-400">65%</td>
-                                        </tr>
-                                    </thead>
-                                </table>
-                            </div>
+                            <table class="pesos-table text-center border-collapse flex-1">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <th class="border-r border-slate-300 dark:border-slate-700 font-extrabold">USO<br>TR</th>
+                                        <th colspan="2" class="border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
+                                        <th colspan="2" class="border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
+                                        <th colspan="2" class="font-extrabold">Gestión Cobranzas</th>
+                                    </tr>
+                                    <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">10%</td>
+                                        <td colspan="2" class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">30%</td>
+                                        <td colspan="2" class="border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">40%</td>
+                                        <td colspan="2" class="font-extrabold text-[#163661] dark:text-blue-300">20%</td>
+                                    </tr>
+                                    <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
+                                        <th class="border-r border-slate-500">% Uso</th>
+                                        <th class="border-r border-slate-500">Captación TAM</th>
+                                        <th class="border-r border-slate-500">Captación CC</th>
+                                        <th class="border-r border-slate-500">AV</th>
+                                        <th class="border-r border-slate-500">SAV</th>
+                                        <th class="border-r border-slate-500">Efect de Pago</th>
+                                        <th>Rene CAR</th>
+                                    </tr>
+                                    <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
+                                        <td class="border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">35%</td>
+                                        <td class="font-bold text-amber-600 dark:text-amber-400">65%</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 dark:bg-slate-900/50 text-transparent select-none border-b border-slate-200 dark:border-slate-700">
+                                        <td colspan="7">&nbsp;<br>&nbsp;</td>
+                                    </tr>
+                                    <tr class="bg-white/60 dark:bg-slate-800/50 text-transparent select-none">
+                                        <td colspan="7">&nbsp;</td>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
 
                         <!-- Tabla Tramos Normal -->
@@ -942,7 +956,7 @@
             if (!colocOk) {
                 return { label: 'Sin tramo (<80% Col)', colocOk: false, vincOk };
             }
-            
+
             if (totalPct >= 120) {
                 return { label: '120,00% +', colocOk: true, vincOk };
             } else if (totalPct >= 115) {
