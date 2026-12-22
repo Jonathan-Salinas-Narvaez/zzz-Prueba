@@ -594,99 +594,82 @@
             </section>
 
             <!-- TABLAS DE REFERENCIA RBM (PESOS POR VARIABLES Y TRAMOS REGLAS RBM) -->
-            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-5">
-                
-                <!-- NUEVO: CUADRO CON LOS PESOS POR VARIABLES -->
-                <div class="space-y-2">
-                    <div class="flex items-center gap-2">
-                        <div class="p-1 rounded bg-[#0b2545] text-white">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-sm font-bold text-[#0b2545] dark:text-white">
-                            Pesos por Variables de RBM
-                        </h3>
-                    </div>
-
-                    <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-center border-collapse compact-table text-xs">
-                                <thead>
-                                    <!-- Nivel 1: Macrocategorías -->
-                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                        <th class="py-2 border-r border-slate-300 dark:border-slate-700 font-extrabold w-[10%]">USO TR</th>
-                                        <th colspan="2" class="py-2 border-r border-slate-300 dark:border-slate-700 font-extrabold w-[25%]">Adquisición</th>
-                                        <th colspan="3" class="py-2 border-r border-slate-300 dark:border-slate-700 font-extrabold w-[35%]">Gestión PPFF</th>
-                                        <th colspan="4" class="py-2 font-extrabold w-[30%]">Gestión Cobranzas</th>
-                                    </tr>
-                                    <!-- Nivel 2: Pesos macro -->
-                                    <tr class="bg-slate-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">10%</td>
-                                        <td colspan="2" class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">30%</td>
-                                        <td colspan="3" class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">40%</td>
-                                        <td colspan="4" class="py-1.5 font-extrabold text-[#0b2545] dark:text-blue-300">20%</td>
-                                    </tr>
-                                    <!-- Nivel 3: Variables específicas -->
-                                    <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
-                                        <th class="py-1.5 border-r border-slate-500">% Uso</th>
-                                        <th class="py-1.5 border-r border-slate-500">Captación TAM</th>
-                                        <th class="py-1.5 border-r border-slate-500">Captación CC</th>
-                                        <th class="py-1.5 border-r border-slate-500">AV</th>
-                                        <th class="py-1.5 border-r border-slate-500">SAV</th>
-                                        <th class="py-1.5 border-r border-slate-500">Consumo</th>
-                                        <th colspan="2" class="py-1.5 border-r border-slate-500">CAR</th>
-                                        <th colspan="2" class="py-1.5">Banco</th>
-                                    </tr>
-                                    <!-- Nivel 4: Pesos nivel 2 -->
-                                    <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
-                                        <td class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
-                                        <td colspan="2" class="py-1.5 border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">70%</td>
-                                        <td colspan="2" class="py-1.5 font-bold text-amber-600 dark:text-amber-400">30%</td>
-                                    </tr>
-                                    <!-- Nivel 5: Desglose Cobranzas -->
-                                    <tr class="bg-slate-50 dark:bg-slate-900 text-[10px] text-slate-600 dark:text-slate-400 font-medium">
-                                        <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Efect de Pago</td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene CAR</td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene Bco</td>
-                                        <td class="py-1 font-semibold">Recovery</td>
-                                    </tr>
-                                    <!-- Nivel 6: Pesos específicos Cobranzas -->
-                                    <tr class="bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
-                                        <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">35%</td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">65%</td>
-                                        <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">90%</td>
-                                        <td class="py-1 text-indigo-600 dark:text-indigo-400">10%</td>
-                                    </tr>
-                                </thead>
-                            </table>
-                        </div>
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-[#0b2545] dark:text-white">
+                        Tramos y Reglas de Premio RBM (Integrada / Normal)
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mín: 50%</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Máx: 130%</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Colocaciones ≥ 80%</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">Vinculación ≥ 90%</span>
                     </div>
                 </div>
 
-                <!-- TRAMOS Y REGLAS DE PREMIO RBM (MODIFICADO CON LAS TABLAS DE LA IMAGEN) -->
-                <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-[#0b2545] dark:text-white">
-                            Tramos y Reglas de Premio RBM (Integrada / Normal)
-                        </h3>
-                        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mín: 50%</span>
-                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Máx: 130%</span>
-                            <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">Colocaciones ≥ 80%</span>
-                            <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">Vinculación ≥ 90%</span>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                    <!-- COLUMNA IZQUIERDA: INTEGRADA (PESOS + TRAMOS) -->
+                    <div class="space-y-3">
+                        <!-- Pesos Integrada -->
+                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                            <div class="bg-[#0b2545] text-white px-3 py-1.5 text-[11px] font-bold text-center">
+                                Pesos por Variables — Integrada
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center border-collapse compact-table text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <th class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">USO TR</th>
+                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
+                                            <th colspan="3" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
+                                            <th colspan="4" class="py-1.5 font-extrabold">Gestión Cobranzas</th>
+                                        </tr>
+                                        <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">10%</td>
+                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">30%</td>
+                                            <td colspan="3" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#0b2545] dark:text-blue-300">40%</td>
+                                            <td colspan="4" class="py-1 font-extrabold text-[#0b2545] dark:text-blue-300">20%</td>
+                                        </tr>
+                                        <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <th class="py-1 border-r border-slate-500">% Uso</th>
+                                            <th class="py-1 border-r border-slate-500">Captación TAM</th>
+                                            <th class="py-1 border-r border-slate-500">Captación CC</th>
+                                            <th class="py-1 border-r border-slate-500">AV</th>
+                                            <th class="py-1 border-r border-slate-500">SAV</th>
+                                            <th class="py-1 border-r border-slate-500">Consumo</th>
+                                            <th colspan="2" class="py-1 border-r border-slate-500">CAR</th>
+                                            <th colspan="2" class="py-1">Banco</th>
+                                        </tr>
+                                        <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border-b border-slate-200 dark:border-slate-700">
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">40%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">20%</td>
+                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">70%</td>
+                                            <td colspan="2" class="py-1 font-bold text-amber-600 dark:text-amber-400">30%</td>
+                                        </tr>
+                                        <tr class="bg-slate-50 dark:bg-slate-900 text-[10px] text-slate-600 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
+                                            <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Efect de Pago</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene CAR</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-semibold">Rene Bco</td>
+                                            <td class="py-1 font-semibold">Recovery</td>
+                                        </tr>
+                                        <tr class="bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                            <td colspan="6" class="border-r border-slate-200 dark:border-slate-700 bg-slate-100/40 dark:bg-slate-800/30"></td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">35%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">65%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400">90%</td>
+                                            <td class="py-1 text-indigo-600 dark:text-indigo-400">10%</td>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <!-- Integrada -->
+                        <!-- Tabla Tramos Integrada -->
                         <div class="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-sm">
                             <div class="bg-[#0b2545] text-white px-3 py-2 text-xs font-bold text-center">
                                 Integrada
@@ -707,8 +690,54 @@
                                 </table>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Normal -->
+                    <!-- COLUMNA DERECHA: NORMAL (PESOS + TRAMOS) -->
+                    <div class="space-y-3">
+                        <!-- Pesos Normal -->
+                        <div class="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                            <div class="bg-[#163661] text-white px-3 py-1.5 text-[11px] font-bold text-center">
+                                Pesos por Variables — Normal
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center border-collapse compact-table text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <th class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">USO TR</th>
+                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Adquisición</th>
+                                            <th colspan="2" class="py-1.5 border-r border-slate-300 dark:border-slate-700 font-extrabold">Gestión PPFF</th>
+                                            <th colspan="2" class="py-1.5 font-extrabold">Gestión Cobranzas</th>
+                                        </tr>
+                                        <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">10%</td>
+                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">30%</td>
+                                            <td colspan="2" class="py-1 border-r border-slate-200 dark:border-slate-700 font-extrabold text-[#163661] dark:text-blue-300">40%</td>
+                                            <td colspan="2" class="py-1 font-extrabold text-[#163661] dark:text-blue-300">20%</td>
+                                        </tr>
+                                        <tr class="bg-[#0b2545] text-white font-bold border-b border-slate-300 dark:border-slate-700">
+                                            <th class="py-1 border-r border-slate-500">% Uso</th>
+                                            <th class="py-1 border-r border-slate-500">Captación TAM</th>
+                                            <th class="py-1 border-r border-slate-500">Captación CC</th>
+                                            <th class="py-1 border-r border-slate-500">AV</th>
+                                            <th class="py-1 border-r border-slate-500">SAV</th>
+                                            <th class="py-1 border-r border-slate-500">Efect de Pago</th>
+                                            <th class="py-1">Rene CAR</th>
+                                        </tr>
+                                        <tr class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold">-</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">80%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-blue-600 dark:text-blue-400">20%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400">50%</td>
+                                            <td class="py-1 border-r border-slate-200 dark:border-slate-700 font-bold text-amber-600 dark:text-amber-400">35%</td>
+                                            <td class="py-1 font-bold text-amber-600 dark:text-amber-400">65%</td>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Tramos Normal -->
                         <div class="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-sm">
                             <div class="bg-[#163661] text-white px-3 py-2 text-xs font-bold text-center">
                                 Normal
@@ -914,8 +943,6 @@
                 return { label: 'Sin tramo (<80% Col)', colocOk: false, vincOk };
             }
             
-            // Mapeo numérico para el rango
-            let minVal = 0;
             if (totalPct >= 120) {
                 return { label: '120,00% +', colocOk: true, vincOk };
             } else if (totalPct >= 115) {
