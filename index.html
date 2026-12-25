@@ -990,7 +990,7 @@
                                 <option value="cantidadTotal"># AV+SAV</option>
                                 <option value="ventaTotal">AV+SAV</option>
                                 <option value="efectSavPct">% Efect SAV</option>
-                               </select>
+                            </select>
                             <button type="button" id="avi-sort-dir-btn" title="Cambiar dirección de orden" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold text-[#0b2545] dark:text-blue-300">↓</button>
                         </div>
                         <input type="text" id="avi-search-input" placeholder="Buscar vendedor o supervisor..." class="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
@@ -1020,7 +1020,7 @@
                                     <th data-avi-sort="cantidadTotal" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]"># AV+SAV <span class="sort-indicator text-blue-200">↕</span></th>
                                     <th data-avi-sort="ventaTotal" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]">AV+SAV <span class="sort-indicator text-blue-200">↕</span></th>
                                     <th data-avi-sort="efectSavPct" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]">% Efect SAV <span class="sort-indicator text-blue-200">↕</span></th>
-                                   </tr>
+                                </tr>
                             </thead>
                             <tbody id="avi-table-tbody" class="text-[10.5px]"></tbody>
                             <tfoot id="avi-table-tfoot" class="bg-slate-50 dark:bg-slate-800/70 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-[10.5px] text-slate-900 dark:text-white"></tfoot>
@@ -2532,24 +2532,8 @@
             const agg = buildAvSavAggregations();
             const { filteredBranches, filteredZonas, totals } = agg;
             const activeZona = AppState.avZonaFilter;
-            document.getElementById('av-header-zona-info').textContent = `Zona: ${activeZona === 'ALL' ? 'TODAS' : activeZona}${AppState.avSelectedZona ? ` (Resaltada: ${AppState.avSelectedZona})` : ''}`;
-            document.getElementById('av-header-rows-count').textContent = `${filteredBranches.length} sucursales`;
-            document.getElementById('av-hdr-actual-salon').textContent = formatCLP(totals.ventaTotal);
-            document.getElementById('av-hdr-meta-salon').textContent = formatCLP(totals.metaAcum);
-            document.getElementById('av-hdr-cumpl').textContent = formatPct(totals.cumpl);
-            document.getElementById('av-hdr-trx').textContent = formatInt(totals.trxTotales);
-            document.getElementById('av-hdr-derivados').textContent = formatCLP(totals.derivados);
-            document.getElementById('av-hdr-tasa').textContent = formatPct(totals.tasa);
+            const branchesForTable = AppState.avSelectedZona ? filteredBranches.filter(b => b.zona === AppState.avSelectedZona) : filteredBranches;
 
-            function renderAvSavTab() {
-            const agg = buildAvSavAggregations();
-            const { filteredBranches, filteredZonas, totals } = agg;
-            const activeZona = AppState.avZonaFilter;
-            const branchesForTable = AppState.avSelectedZona
-                ? filteredBranches.filter(b => b.zona === AppState.avSelectedZona)
-                : filteredBranches;
-
-            // Subtotales para la zona seleccionada (o total general si no hay fila seleccionada)
             const subVenta = branchesForTable.reduce((a, b) => a + b.ventaTotal, 0);
             const subMeta = branchesForTable.reduce((a, b) => a + b.metaAcum, 0);
             const subTrx = branchesForTable.reduce((a, b) => a + b.trxTotales, 0);
@@ -2571,7 +2555,6 @@
             document.getElementById('av-hdr-derivados').textContent = formatCLP(hdrData.derivados);
             document.getElementById('av-hdr-tasa').textContent = formatPct(hdrData.tasa);
 
-            // KPIs filtrados por la fila seleccionada en "Detalle AV/SAV Zonas"
             const byVenta = [...branchesForTable].sort((a, b) => b.ventaTotal - a.ventaTotal)[0];
             const byCumpl = [...branchesForTable].filter(b => b.metaAcum > 0 || b.cumpl > 0).sort((a, b) => b.cumpl - a.cumpl)[0] || byVenta;
             const byDeriv = [...branchesForTable].sort((a, b) => b.derivados - a.derivados)[0];
@@ -2663,8 +2646,6 @@
                 <td class="py-2.5 px-3 tabular-nums">${formatPct(subTasa)}</td>
                 <td class="py-2.5 px-3 tabular-nums">${formatPct(subCero)}</td>
             </tr>`;
-
-            // Top 5 filtrados por la fila seleccionada en "Detalle AV/SAV Zonas"
             renderTop5List('av-top5-venta', [...branchesForTable].sort((a, b) => b.ventaTotal - a.ventaTotal).slice(0, 5), r => r.sucursal, r => r.zona, r => formatCLP(r.ventaTotal), 'text-emerald-700 dark:text-emerald-400');
             renderTop5List('av-top5-derivados', [...branchesForTable].sort((a, b) => b.derivados - a.derivados).slice(0, 5), r => r.sucursal, r => r.zona, r => formatCLP(r.derivados), 'text-amber-700 dark:text-amber-400');
             renderTop5List('av-top5-tasa-pct', [...branchesForTable].sort((a, b) => b.tasa - a.tasa).slice(0, 5), r => r.sucursal, r => r.zona, r => formatPct(r.tasa), 'text-indigo-700 dark:text-indigo-400');
@@ -2715,15 +2696,12 @@
             return { branches, filteredBranches, zonasList, filteredZonas, totals: { num: totalNum, metaAcumulada: totalMeta, cumpl: totalCumpl, ofTotales: totalOf, ofAcep: totalAcep, aceptacionPct: totalAceptPct, efectividadPct: totalEfectPct } };
         }
 
-function renderCaptacionTab() {
+        function renderCaptacionTab() {
             const agg = buildCaptacionAggregations();
             const { filteredBranches, filteredZonas, totals } = agg;
             const activeZona = AppState.capZonaFilter;
-            const branchesForTable = AppState.capSelectedZona
-                ? filteredBranches.filter(b => b.zona === AppState.capSelectedZona)
-                : filteredBranches;
+            const branchesForTable = AppState.capSelectedZona ? filteredBranches.filter(b => b.zona === AppState.capSelectedZona) : filteredBranches;
 
-            // Subtotales para la zona seleccionada (o total general si no hay fila seleccionada)
             const subNum = branchesForTable.reduce((a, b) => a + b.num, 0);
             const subMeta = branchesForTable.reduce((a, b) => a + b.metaAcumulada, 0);
             const subOf = branchesForTable.reduce((a, b) => a + b.ofTotales, 0);
@@ -2745,7 +2723,6 @@ function renderCaptacionTab() {
             document.getElementById('cap-hdr-aceptacion').textContent = formatPct(hdrData.aceptacionPct);
             document.getElementById('cap-hdr-efectividad').textContent = formatPct(hdrData.efectividadPct);
 
-            // KPIs filtrados por la fila seleccionada en "Detalle CAPTAS Zonas"
             const byCapta = [...branchesForTable].sort((a, b) => b.num - a.num)[0];
             const byCumpl = [...branchesForTable].filter(b => b.metaAcumulada > 0 || b.cumpAcum > 0).sort((a, b) => b.cumpAcum - a.cumpAcum)[0] || byCapta;
             const byVisitas = [...branchesForTable].sort((a, b) => b.ofTotales - a.ofTotales)[0];
@@ -2836,8 +2813,6 @@ function renderCaptacionTab() {
                 <td class="py-2.5 px-3 tabular-nums">${formatPct(subAceptPct)}</td>
                 <td class="py-2.5 px-3 tabular-nums">${formatPct(subEfectPct)}</td>
             </tr>`;
-
-            // Top 5 filtrados por la fila seleccionada en "Detalle CAPTAS Zonas"
             renderTop5List('cap-top5-capta', [...branchesForTable].sort((a, b) => b.num - a.num).slice(0, 5), r => r.sucursal, r => r.zona, r => formatInt(r.num), 'text-emerald-700 dark:text-emerald-400');
             renderTop5List('cap-top5-aceptacion', [...branchesForTable].sort((a, b) => b.pctAcep - a.pctAcep).slice(0, 5), r => r.sucursal, r => r.zona, r => formatPct(r.pctAcep), 'text-sky-700 dark:text-sky-400');
             renderTop5List('cap-top5-efect', [...branchesForTable].sort((a, b) => b.pctEfect - a.pctEfect).slice(0, 5), r => r.sucursal, r => r.zona, r => formatPct(r.pctEfect), 'text-amber-700 dark:text-amber-400');
@@ -3145,6 +3120,7 @@ function renderCaptacionTab() {
             });
             const totOf = rows.reduce((a, b) => a + b.ofertasTR, 0), totAc = rows.reduce((a, b) => a + b.aceptadasTR, 0), totAct = rows.reduce((a, b) => a + b.activadasTR, 0);
             const totCdp = rows.reduce((a, b) => a + b.cdp, 0), totVis = rows.reduce((a, b) => a + b.visitasOfTotal, 0), totCant = rows.reduce((a, b) => a + b.cantidadTotal, 0);
+            const totVenta = rows.reduce((a, b) => a + b.ventaTotal, 0);
             document.getElementById('avi-table-tfoot').innerHTML = `<tr>
                 <td class="py-2 px-1.5" colspan="2">TOTAL (${rows.length})</td>
                 <td class="py-2 px-1.5 tabular-nums">${formatInt(totOf)}</td>
@@ -3157,7 +3133,7 @@ function renderCaptacionTab() {
                 <td class="py-2 px-1.5 tabular-nums">${formatInt(totCant)}</td>
                 <td class="py-2 px-1.5 tabular-nums">${formatCLP(totVenta)}</td>
                 <td class="py-2 px-1.5 tabular-nums">${formatPct(totVis > 0 ? (totCant / totVis) * 100 : 0)}</td>
-             </tr>`;
+            </tr>`;
             document.getElementById('avi-pagination-info').textContent = rows.length === 0 ? 'Mostrando 0 - 0 de 0 asesores' : `Mostrando ${startIdx + 1} - ${Math.min(rows.length, startIdx + pageSize)} de ${rows.length} asesores (Pág. ${AppState.aviPagination.currentPage}/${totalPages})`;
             const controls = document.getElementById('avi-pagination-controls');
             controls.innerHTML = '';
